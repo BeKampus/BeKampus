@@ -7,7 +7,7 @@ How to set up BeKampus locally. For product scope and architecture, see [PRODUCT
 - Node.js 22 (the repo requires `>=20.9.0`; CI uses 22)
 - pnpm 11 (the exact version is pinned in `package.json` via `packageManager`)
 - Access to the BeKampus Supabase project (ask a maintainer to invite you)
-- Docker Desktop (optional for now; it will be required to run Supabase locally once database migrations are introduced)
+- Docker Desktop or a compatible Docker runtime to run the local Supabase stack
 
 ## 1. Install dependencies
 
@@ -67,14 +67,33 @@ The proxy only keeps the session fresh. It does not redirect anonymous visitors,
 
 Run from the repository root:
 
-| Script          | What it does                                               |
-| --------------- | ---------------------------------------------------------- |
-| `pnpm db:start` | Starts a local Supabase stack (requires Docker)            |
-| `pnpm db:stop`  | Stops the local stack                                      |
-| `pnpm db:reset` | Recreates the local database from migrations and seed data |
-| `pnpm db:push`  | Applies pending migrations to the linked cloud project     |
+| Script          | What it does                                                                        |
+| --------------- | ----------------------------------------------------------------------------------- |
+| `pnpm db:start` | Starts a local Supabase stack (requires Docker)                                     |
+| `pnpm db:stop`  | Stops the local stack                                                               |
+| `pnpm db:reset` | Erases local database data and rebuilds it from migrations and development fixtures |
+| `pnpm db:push`  | Applies pending migrations to the linked cloud project                              |
 
-Schema changes will be versioned as migrations in `supabase/migrations`, not applied only through the dashboard.
+Schema changes are versioned in `supabase/migrations`. The local seed in
+`supabase/seed.sql` creates fictional categories, a community and sample events
+with different dates, audiences, visibility and publication states.
+
+Run `pnpm exec supabase test db` with the local database running to check access
+policies and registration behavior. The tests use their own fixtures and roll back.
+
+Only events with `attendance_mode = 'in_app'` accept confirmations via
+`register_for_event`. Registration and cancellation lock the same event row.
+Each event and user pair has one registration row. A full event returns
+`event_full`. An external event needs an HTTPS URL and has no in-app capacity
+or confirmations. Open-entry events have neither.
+
+`community_follows` is private to each follower. Team access is assigned by the
+community owner through `set_community_member_role`. Institutional verification
+flags come from confirmed email and are separate from academic profile fields.
+
+The initial SQL migrations are still local drafts. If a development database
+already applied an earlier draft, a disposable local database can be rebuilt
+with `pnpm db:reset`. Preserve any local data you need before resetting.
 
 ### Link to the cloud project (maintainers)
 
