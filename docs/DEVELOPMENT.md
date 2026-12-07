@@ -1,103 +1,56 @@
 # Development guide
 
-How to set up BeKampus locally. For product scope and architecture, see [PRODUCT.md](PRODUCT.md), [REQUIREMENTS.md](REQUIREMENTS.md) and [ARCHITECTURE.md](ARCHITECTURE.md).
+Use Node 22, the pnpm version in `package.json` and Docker for the local Supabase stack. Install the existing dependencies with `pnpm install --frozen-lockfile`.
 
-## Requirements
+## Local and cloud environments
 
-- Node.js 22 (the repo requires `>=20.9.0`; CI uses 22)
-- pnpm 11 (the exact version is pinned in `package.json` via `packageManager`)
-- Access to the BeKampus Supabase project (ask a maintainer to invite you)
-- Docker Desktop (optional for now; it will be required to run Supabase locally once database migrations are introduced)
+Run `pnpm db:start`, then `pnpm exec supabase status` locally. Copy the API URL and **publishable** key into the ignored `apps/web/.env.local`, using the variable names from `apps/web/.env.example`. The status command may display other credentials. Keep its output private.
 
-## 1. Install dependencies
+| Variable                               | Local                             | Cloud                                           |
+| -------------------------------------- | --------------------------------- | ----------------------------------------------- |
+| `NEXT_PUBLIC_SUPABASE_URL`             | Local API URL from status         | URL of the intended Supabase environment        |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Local publishable key from status | Publishable key for that same cloud environment |
 
-```bash
-pnpm install
+The app needs no secret key. Preview and production use separate cloud environments. Keep the local environment file out of Git. Email confirmation is enabled locally. Use the local mail viewer to confirm test accounts. RLS and explicit grants control API access. `auto_expose_new_tables = false` also applies locally. Verify the equivalent setting separately on any cloud project.
+
+Run `pnpm dev` for the web app. Its proxy refreshes the session without requiring a login on public routes.
+
+## Database workflow
+
+| Command         | Effect                                                                                                                   |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `pnpm db:start` | Starts the local stack.                                                                                                  |
+| `pnpm db:stop`  | Stops the local stack.                                                                                                   |
+| `pnpm db:reset` | **Erases the local database** and reapplies migrations and seed. Use a disposable stack or preserve data first.          |
+| `pnpm db:push`  | Applies pending migrations to the configured remote. Requires an explicit target and separate authorization.             |
+| `pnpm db:types` | Optional. Generates `apps/web/lib/supabase/database.types.ts` from the local database when a feature needs schema types. |
+
+The migrations install the UNAL catalog, its sedes, the verified email domain and
+the initial topics in every environment. The local seed adds fictional
+communities and events. It contains no accounts. Keep the demo seed out of
+hosted environments. After a clean local reset, run:
+
+```sh
+pnpm exec supabase test db
+python3 scripts/verify-local-db.py
 ```
 
-## 2. Configure environment variables
+pgTAP tests in `supabase/tests/database/` roll back and run in a single session. The separate script reapplies the seed and proves that a second independent connection waits for the first reservation and receives `event_full` after the first commits. Run it only on a fresh local stack. Its PostgreSQL container can be selected with `BEKAMPUS_DB_CONTAINER`. It removes its booking fixtures.
 
-Copy the example file and fill in the values:
+## Integration contracts
 
-```bash
-cp apps/web/.env.example apps/web/.env.local
-```
-
-| Variable                               | Used in                      | Exposed to the browser?                                                                 |
-| -------------------------------------- | ---------------------------- | --------------------------------------------------------------------------------------- |
-| `NEXT_PUBLIC_SUPABASE_URL`             | browser and server           | Yes                                                                                     |
-| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | browser and server           | Yes. It is designed to be public; data access is protected by Row Level Security (RLS). |
-| `SUPABASE_SECRET_KEY`                  | server-only code and scripts | **Never.** It bypasses RLS.                                                             |
-
-Where to find the values: Supabase dashboard → **Project Settings → API Keys**.
-
-- `NEXT_PUBLIC_SUPABASE_URL` looks like `https://<PROJECT_REF>.supabase.co`.
-- `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` starts with `sb_publishable_`.
-
-Rules:
-
-- `apps/web/.env.local` is ignored by Git. Never commit it.
-- Only `apps/web/.env.example` is versioned, and it must never contain real values.
-- Never add the `NEXT_PUBLIC_` prefix to a secret. Next.js ships `NEXT_PUBLIC_*` values to the browser.
-- `SUPABASE_SECRET_KEY` is not needed yet. Add it only to local scripts or server-only code that truly requires it, and never use it in client components.
-- If a new environment variable is needed at build time, also declare it under the `build` task `env` in `turbo.json`, otherwise Turborepo will not pass it to the build.
-
-## 3. Run the app
-
-```bash
-pnpm dev
-```
-
-Open http://localhost:3000. Public pages must be reachable without signing in.
-
-## Supabase integration
-
-Code lives in `apps/web`:
-
-| File                     | Purpose                                                                                                                                          |
-| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `lib/supabase/client.ts` | Supabase client for Client Components                                                                                                            |
-| `lib/supabase/server.ts` | Supabase client for Server Components, Server Actions and Route Handlers. Create a new client per request; do not store it in a global variable. |
-| `lib/supabase/proxy.ts`  | `updateSession` helper that refreshes the auth session                                                                                           |
-| `proxy.ts`               | Next.js proxy (formerly `middleware`) that calls `updateSession` on each request                                                                 |
-
-The proxy only keeps the session fresh. It does not redirect anonymous visitors, because browsing public content does not require an account (product rule 1). Protected actions must verify identity and permissions on the server or in the database (NFR-001).
-
-## Database scripts
-
-Run from the repository root:
-
-| Script          | What it does                                               |
-| --------------- | ---------------------------------------------------------- |
-| `pnpm db:start` | Starts a local Supabase stack (requires Docker)            |
-| `pnpm db:stop`  | Stops the local stack                                      |
-| `pnpm db:reset` | Recreates the local database from migrations and seed data |
-| `pnpm db:push`  | Applies pending migrations to the linked cloud project     |
-
-Schema changes will be versioned as migrations in `supabase/migrations`, not applied only through the dashboard.
-
-### Link to the cloud project (maintainers)
-
-```bash
-pnpm supabase login
-pnpm supabase link --project-ref <PROJECT_REF>
-```
-
-`<PROJECT_REF>` is in the dashboard URL: `supabase.com/dashboard/project/<PROJECT_REF>`. Linking asks for the database password and does not modify the remote project.
+- Create an event as a draft, call `set_event_audience` for its audience and publish it. For an external form, the organizer owns admission and capacity. The public aggregate for internal capacity is `event_available_slots`.
+- Team entry uses `create_team_invitation` then `accept_team_invitation` or `decline_team_invitation` after the invitee confirms their email. The Responsable can revoke. Acceptance also follows the community. Leaving the team preserves the follow.
+- Use `list_event_registrants` for names and avatars only. `check_in_attendee` takes the reservation reference the attendee can retrieve from their own booking. It stores manual attendance separately from the confirmation.
+- Community applications store proposed sedes and topics in relational tables; the platform administrator confirms them by approving. To add another institution, add its domains and sedes in the relevant environment. Self-reported academic data and Sede do not give access.
 
 ## Quality checks
 
-Run these before opening a pull request (the same steps run in CI):
-
-```bash
-pnpm format
+```sh
+pnpm format:check
 pnpm lint
 pnpm typecheck
 pnpm build
 ```
 
-## Troubleshooting
-
-- **Build fails because Supabase variables are missing:** check `apps/web/.env.local` and the `env` list in `turbo.json`.
-- **Random logouts or stale sessions:** make sure `proxy.ts` exists in `apps/web` and that `updateSession` still calls `supabase.auth.getClaims()` immediately after creating the client.
-- **`.env.example` does not appear in `git status`:** `.gitignore` must contain `!.env.example` after `.env*`.
+`pnpm format` remains a local write command. The TypeScript step generates Next route types before checking. The required GitHub check also tests the Supabase database in a disposable local stack.

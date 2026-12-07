@@ -1,76 +1,44 @@
 # Architecture
 
-## Status
+Keep the Turborepo monorepo, Next.js web app, shared UI and Supabase. Database migrations in `supabase/migrations` establish the contract.
 
-This document records current architectural principles, not unverified infrastructure choices. Confirm specific implementation decisions against the existing repository before adding dependencies or restructuring the monorepo.
+## Domains
 
-## Approach
+- **Accounts:** Supabase Auth confirms email. A trigger synchronizes private profiles and institution. A declared Sede belongs to the verified institution.
+- **Communities:** profiles, campus associations, applications, scoped teams, invitations and follows.
+- **Events:** time, format, location, visibility, admission audience, topics, interest signals, reservations and manual attendance.
+- **Discovery and moderation:** the same RLS policies apply to public discovery and followed communities. Platform administrators curate topics, review applications and unpublish content.
 
-- Keep the existing Turborepo monorepo structure unless a concrete requirement justifies changing it.
-- Start with a modular application rather than microservices.
-- Separate presentation, business rules, and data access.
-- Enforce sensitive permissions on the server and use database constraints or transactions where needed.
-- Keep a coherent data model for users, communities, events, announcements, follows, and registrations.
-- Reuse existing tooling from the starter instead of introducing duplicate linting, formatting, or build systems.
-- Design the initial model around UNAL Bogotá without prematurely implementing institution-specific administration.
+## Conceptual model
 
-## Functional domains
+- `institutions` have `campuses` and allowlisted `institution_email_domains`. The longest matching exact or subdomain suffix wins. Auth email changes recalculate `verified_institution_id` and clear a now-invalid `campus_id`. `is_university_verified` is generated.
+- `communities` connect to one or more `campuses` through `community_campuses`. Derive institutions with `select distinct campuses.institution_id` joined through that relation. Applications propose sedes and topics through two tables with foreign keys. Approval copies them, confirms the kind and creates the first `owner`.
+- A community has one or more `community_memberships` after approval. `owner` means Responsable and `organizer` means Organizador. `community_team_invitations` controls team entry by confirmed email. `community_follows` is independent.
+- `topics` has an optional `parent_id` and up to one level of children. `user_topic_interests`, `community_topics` and `event_topics` reuse the vocabulary.
+- `events.campus_id` is the physical host Sede. `event_audience_institutions` is an allowlist for restricted reservations. `registrations` stores in-app confirmations and manual attendance. `event_interests` stores «Me interesa» without consuming capacity.
 
-1. **Identity and access:** sessions, user identity, authentication, and authorization.
-2. **Communities:** profiles, publication status, memberships, applications, and organizer roles.
-3. **Events:** content, dates, location or format, visibility, eligibility, registration requirements, and lifecycle.
-4. **Announcements:** community updates and their visibility to the public or followers.
-5. **Following:** user subscriptions to communities and the updates shown to them.
-6. **Registrations:** participation, cancellation, and capacity.
-7. **Administration:** organizer review, reports, moderation, and audit records where needed.
-8. **Discovery:** public queries, search, filters, and calendar views.
+## Access and visibility
 
-These are logical boundaries; they do not require a separate package or service for each domain.
+A public event can have a restricted audience. An authenticated event requires a session to view. The organizer and moderation views can also see their authorized drafts and hidden events. Upcoming queries filter status `published` and `starts_at > now()`. Campus selection is determined by the event's community campus associations. Personal Sede is just a profile preference.
 
-## Minimum conceptual data model
+Profiles, followers, topic preferences and event interest rows are private. The event team sees interest count and a registrant roster limited to full name and avatar. The attendee can share their own reservation reference with the team for manual check-in. Invitations are visible to the community Responsable and to an account with the matching confirmed email. Open entry and external forms do not create reservations in BeKampus.
 
-- **User:** a person's account and basic identity information.
-- **Community:** a group, organization, university unit, or collective with a public profile.
-- **CommunityMembership:** a user's relationship to a community and their role or authorization.
-- **OrganizerApplication:** a request to represent a community on BeKampus.
-- **Event:** an activity managed by a community, with lifecycle, visibility, audience, eligibility, and registration rules.
-- **Announcement:** an update published by an authorized community organizer.
-- **CommunityFollow:** a user's subscription to updates from a community.
-- **Registration:** a user's participation record for an event.
-- **ModerationAction:** a record of relevant administrative actions when auditability is needed.
-- **Report:** a user's report of potentially inappropriate or inaccurate content.
+## Query patterns
 
-Define actual fields, relationships, and constraints when designing the data layer; do not implement speculative fields without a use case.
-
-## Access and visibility model
-
-Community, announcement, and event visibility must be distinct from the eligibility to participate in an event. For example, an event may be publicly discoverable while registration is limited to UNAL students.
-
-The model should support, at minimum:
-
-- Public content.
-- Content restricted to authenticated users.
-- Events for UNAL students or a defined university group.
-- Events open to students from other institutions.
-- Events open to the general public.
-- Events that require no registration.
-
-Do not treat a user's claimed institution, role, or eligibility as trusted merely because it was supplied by the client.
+- **Sede:** filter `events.campus_id`. **Institution of the venue:** join `events.campus_id = campuses.id` and filter `campuses.institution_id`. If you want an online event's affiliated institution, join through its community's sedes instead. For admission, filter `event_audience_institutions`.
+- **Topic:** resolve `topics.id = :topic_id OR topics.parent_id = :topic_id` and use the resulting IDs with `event_topics` or `community_topics`. Use `EXISTS` or deduplicate when several selected topics match.
+- The discovery indexes cover publication and visibility by date, Sede by date, campuses by institution through their unique key, and reverse lookups on topic joins.
 
 ## Security and integrity
 
-- Never trust owner IDs, role claims, community IDs, or eligibility values supplied by the client.
-- Verify that the current user can perform the requested action on the specific resource.
-- Use database constraints and transactions to prevent duplicate follows, duplicate registrations, and capacity overbooking.
-- Validate inputs structurally and against business rules.
-- Never commit secrets or expose server-only credentials to client code.
-- Keep organizer verification separate from institutional endorsement.
-- Avoid exposing personal registration data to unauthorized users.
+RLS and explicit grants protect every exposed table. Direct writes to reservations, teams, invitations and audience lists are closed to clients. Public RPC wrappers are invokers. Privileged implementations have an empty search path, live in the non-exposed `private` schema and check identity and the resource. The public seat-count RPC is intentionally readable by anonymous visitors for visible events.
 
-## Future direction
+A composite foreign key ties a physical event to a campus of its community. A deferred constraint keeps at least one Sede even for privileged imports. Audience updates are atomic with a deferred constraint on the required institution list. Reservations serialize on the event row and are unique per user and event. Last-owner protection covers role edits, leaving and account deletion through cascades. Transfer ownership before deleting a sole Responsable account.
 
-The first release is for UNAL Bogotá. If BeKampus expands to other universities, the architecture may need institution entities, institution-specific administrators, membership or eligibility verification, and separate moderation policies. Those changes should be designed after validating the initial product rather than adding speculative multi-university complexity now.
+## Extension points
 
-## Architecture changes
+Add comments and announcements as independent relations. A waitlist can use the same event lock and leave confirmations unchanged. Email notifications can subscribe to domain changes after commit. Private membership would be a separate community relationship. Adding an institution only requires rows in `institutions`, `campuses` and `institution_email_domains`. Multi-university communities already use the same campus relation. Recommendations can consume explicit topic preferences, interests and attendance subject to privacy and retention decisions.
 
-Record significant decisions affecting persistence, authentication, authorization, monorepo boundaries, or deployment in a short Architecture Decision Record (ADR) when the alternatives and consequences are worth preserving. Update this document when the implemented architecture changes.
+## ADRs
+
+Record durable changes to authorization, persistence and product rules in a short ADR, with context, decision and consequences. The first contract is [ADR 001](adr/001-campus-events-and-access.md).

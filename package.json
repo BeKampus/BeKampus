@@ -7,7 +7,13 @@
     "dev": "turbo dev",
     "lint": "turbo lint",
     "format": "turbo format",
-    "typecheck": "turbo typecheck"
+    "format:check": "prettier --check \"{apps,packages}/**/*.{ts,tsx}\"",
+    "typecheck": "turbo typecheck",
+    "db:start": "supabase start",
+    "db:stop": "supabase stop",
+    "db:reset": "supabase db reset",
+    "db:push": "supabase db push",
+    "db:types": "supabase gen types typescript --local > apps/web/lib/supabase/database.types.ts"
   },
   "devDependencies": {
     "@workspace/eslint-config": "workspace:*",
