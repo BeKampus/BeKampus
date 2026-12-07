@@ -16,7 +16,7 @@ jobs:
   ci:
     name: ci
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
 
     steps:
       - uses: actions/checkout@v7
@@ -29,7 +29,6 @@ jobs:
           cache: pnpm
           cache-dependency-path: pnpm-lock.yaml
 
-      # Activa este paso si el proyecto utiliza Turborepo
       - name: Cache Turbo
         uses: actions/cache@v6
         with:
@@ -43,7 +42,7 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Format Check
-        run: pnpm format
+        run: pnpm format:check
 
       - name: Lint
         run: pnpm lint
@@ -56,3 +55,12 @@ jobs:
         env:
           NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:54321
           NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ci-placeholder-key
+
+      - name: Verify Supabase migrations, access and seed
+        env:
+          SUPABASE_TELEMETRY_DISABLED: "1"
+        run: |
+          pnpm exec supabase start --exclude studio,imgproxy,realtime,edge-runtime,logflare,vector,supavisor > "$RUNNER_TEMP/supabase-start.log" 2>&1
+          pnpm db:reset
+          pnpm exec supabase test db
+          python3 scripts/verify-local-db.py
