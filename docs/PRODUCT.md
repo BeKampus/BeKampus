@@ -1,96 +1,37 @@
-# Product Definition
+# Product definition
 
-## Product vision
+BeKampus is a Meetup for university life. It starts at the Universidad Nacional de Colombia (UNAL), Sede Bogotá. The model also supports universities and communities spanning several sedes.
 
-BeKampus is a shared digital space for discovering and participating in university life. It brings communities, student groups and events together so people do not have to search across social networks, messaging groups, institutional email, and disconnected websites.
+## Discovery and participation
 
-The product starts with the National University of Colombia (UNAL), Bogotá campus. Its longer-term direction is to support other universities without making multi-university administration part of the initial release.
+Anyone can find public communities and events without an account. The agenda excludes canceled and unpublished events and supports filters by date, topic, institution and Sede. A public event can have a university audience. Its visibility determines who can see the information, while its audience determines who can reserve in BeKampus.
 
-## Problem
+| Event mode           | Suggested interface                                             | Meaning                                                                                                                |
+| -------------------- | --------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| Entrada libre        | «Entrada libre · Sin inscripción»                               | No BeKampus reservation.                                                                                               |
+| Confirmación interna | «Voy a asistir» without a limit or «Reservar cupo» with a limit | BeKampus records a confirmation. If full, show «Cupo agotado».                                                         |
+| Formulario externo   | «Inscribirme en el formulario»                                  | The organizer's HTTPS form controls reservations, audience validation and capacity. BeKampus does not count attendees. |
 
-Information about university life is fragmented across many channels. Students and visitors may miss useful activities because:
+«Me interesa» is available on visible events in all three modes. It is private, optional and does not take a seat. The team sees a count only. Following a community adds its visible events to the user's updates and does not grant a team role. Topic preferences are private and provide a basis for future recommendations.
 
-- There is no single place to discover the university's communities and activities.
-- Announcements are easily buried in email inboxes, social media feeds, or messaging groups.
-- Communities and student groups have difficulty reaching people who would be interested in joining them.
-- Events can have different audiences and access conditions that are not always easy to understand.
+## Publishing and communities
 
-BeKampus addresses this problem by giving communities and organizers a clear place to publish information and giving users one place to discover, follow, and participate.
+A signed-in person requests the creation of a community, proposes its type, one or more sedes and any topics. A platform administrator reviews the proposal and may change the proposed type on approval. The applicant becomes **Responsable**. Student groups, academic groups and units such as Bienestar Universitario all use regular accounts. A community may publish a contact address and description.
 
-## Primary users
+The **Responsable** manages the community profile, team and events. An **Organizador** publishes and manages only events and attendance for that community. Team access is by invitation to a confirmed email. No invitation email is sent in the pilot. The Responsable tells the person to sign in and check their invitations. A person may hold different roles in different communities.
 
-- **Student or member of the university community:** discovers communities and activities, follows communities and registers for eligible events.
-- **Visitor:** explores public communities and events and registers for activities that are open to them.
-- **Organizer:** represents a community or organization and manages its profile and events.
-- **Platform administrator:** reviews requests to create communities and can unpublish content.
+Approval enables publishing on BeKampus. A future administrator-controlled «Comunidad oficial» mark could indicate independent institutional affiliation verified by BeKampus, with its own criteria and revocation process. Approval alone does not imply UNAL endorsement.
 
-A person may have more than one role. Permissions are determined by the action and resource, not only by the account type.
+## Account and onboarding
 
-## First release
+Start with email registration and confirmation. Deduce institution from the confirmed domain where registered. Offer «Sede» only when the verified institution has more than one, then offer interests, affiliation, faculty, career and bio. All profile choices are skippable and editable. A nonuniversity account starts as a visitor without institution or Sede. The personal profile is private.
 
-Start with UNAL Bogotá. Anyone can browse published public communities and
-events, search by text, filter by date and topic, and view an agenda ordered by
-date. An event page explains who runs it, when and where it takes place, who can
-attend, and how to confirm attendance when needed.
+Suggested audience labels include «Abierto a todos», «Cualquier universidad», «Solo UNAL» and «UNAL y otra universidad». «Cualquier universidad» means an institution registered in BeKampus. Labels such as «Sede Bogotá (declarado)» should distinguish a user preference from the event's physical location. A confirmed institutional address proves control of that email. It does not prove current enrollment or a person's Sede.
 
-### Communities and publishing
+## Attendance policy
 
-Events belong to approved communities, including clubs, semilleros, informal
-groups and university units. A signed-in person can request a new community even
-if they are the only organizer. A BeKampus administrator reviews the request and
-can unpublish a community or event if needed. Approval grants platform
-permissions and carries no official university endorsement.
-
-- **Organizer:** manages the community profile and team and can publish and
-  manage events.
-- **Helper:** can create, edit, publish and cancel events and handle attendance
-  for the assigned community.
-- **Follower:** subscribes to the community's events in a simple updates view.
-  Following never adds a user to the organizing team.
-
-### Accounts and interests
-
-Sign-in is required to follow, confirm in BeKampus, request a community or
-manage events. A confirmed UNAL email is the initial eligibility signal for
-UNAL-only events. Academic affiliation (undergraduate, graduate, faculty or
-other), faculty and program are optional, self-reported profile fields and do
-not grant access. Users can select, skip and later edit their interests.
-Event categories can already be used as discovery filters and provide a shared
-vocabulary for future recommendations.
-
-### Event access and attendance
-
-Visibility, audience and confirmation are independent. For example, a public
-event can be found without signing in even when its audience is limited to
-verified UNAL users. Canceled events may retain a visible detail page with
-their status, but the upcoming agenda excludes them.
-
-| Mode                  | Visitor experience                                                  | Source of attendance records                                                         |
-| --------------------- | ------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
-| Open entry            | See that no confirmation is needed                                  | No registration record                                                               |
-| Confirm in BeKampus   | Choose “Voy a asistir” and cancel before the event starts if needed | BeKampus, with an optional capacity and one confirmation per account                 |
-| External registration | Open the organizer's HTTPS registration form                        | The organizer, who also enforces any audience restrictions and capacity in that form |
-
-A full event displays “Cupo agotado”. In-app confirmation closes when the
-event starts. Automatic promotion from a waitlist belongs in a later release
-that can tell people when they receive a spot.
+BeKampus cannot guarantee that a confirmed person will attend. It verifies applicable audience, locks the last seat on the server, permits cancellation until the event starts, and lets the event team record a manual check-in. Check-in is attendance history. Under the pilot rules, events with active confirmations cannot change time, audience or mode, or lower capacity below confirmed reservations. Canceling or unpublishing an event cancels outstanding confirmations and retains recorded attendance.
 
 ## Later releases
 
-- Standalone announcements and a dedicated reporting workflow, reusable
-  invitations, and event-specific hosts.
-- Membership applications and events for community members only.
-- Monthly calendar, saved events, personalized recommendations and waitlist
-  notifications.
-- Comments, messaging, paid tickets, native apps, social imports and management
-  of multiple universities.
-
-## Pilot completion
-
-A visitor can find a public event and understand the audience and attendance
-rules. A signed-in user can set interests, follow a group, see its upcoming
-events and confirm or cancel attendance where supported. An organizer can
-delegate event publishing to a helper, and a platform administrator can
-approve a community and unpublish content. Access, capacity and visibility
-rules have automated coverage, and the core screens support mobile layouts,
-keyboard use and clear loading, empty and error states.
+Comments, waitlists, automatic seat release, reminder and invitation emails, standalone announcements, private community memberships and personalized recommendations can follow the pilot.
