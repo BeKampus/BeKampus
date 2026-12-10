@@ -1,7 +1,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
-select plan(142);
+select plan(156);
 
 insert into public.institutions (id, slug, name) overriding system value values
   (90001, 'uni-a', 'University A'), (90002, 'uni-b', 'University B');
@@ -41,7 +41,7 @@ overriding system value values
   (90007,90001,'Canceled',now()+interval '1 day','online','canceled','public','public','in_app',null,null,null),
   (90008,90001,'Unpublished',now()+interval '1 day','online','unpublished','public','public','in_app',null,null,null),
   (90009,90001,'Past attendance',now()-interval '1 day','online','published','public','public','in_app',null,null,null),
-  (90010,90001,'Will unpublish',now()+interval '1 day','online','published','public','public','in_app',null,null,null);
+  (90010,90002,'Will unpublish',now()+interval '1 day','online','published','public','public','in_app',null,null,null);
 insert into public.event_audience_institutions values
   (90004,90001), (90006,90001), (90006,90002);
 insert into public.event_topics values (90002,90002);
@@ -217,6 +217,35 @@ select lives_ok($$insert into public.topics (slug,name) values ('admin-topic','A
 select lives_ok($$update public.topics set name='Renamed topic' where slug='admin-topic'$$,'platform admin can edit topics');
 select throws_ok($$select public.set_community_status(99999,'unpublished')$$,'P0001','community_not_found','moderation reports missing community');
 select lives_ok($$select public.set_event_status(90010,'unpublished')$$,'admin can unpublish an event');
+select ok((select is_moderated from public.events where id=90010),'admin withdrawal marks the event as moderated');
+
+set local role anon;
+select is((select is_moderated from public.events where id=90010),null::boolean,'anonymous readers cannot see the moderated event');
+set local role authenticated;
+set local request.jwt.claim.sub='10000000-0000-0000-0000-000000000001';
+select throws_ok($$update public.events set status='published' where id=90010$$,'P0001','event_moderated','organizer cannot republish a moderated event');
+select throws_ok($$update public.events set is_moderated=false where id=90010$$,'42501',null,'organizer cannot clear moderation directly');
+select throws_ok($$insert into public.events (community_id,title,starts_at,format,is_moderated)
+  values (90002,'Forged mark',now(),'online',true)$$,'42501',null,'organizer cannot insert a moderation mark');
+select throws_ok($$select public.set_event_status(90010,'published')$$,'P0001','forbidden','organizer cannot restore a moderated event through the admin RPC');
+select results_eq($$update public.events set status='unpublished' where title='Organizer event' returning status::text$$,
+  $$values ('unpublished'::text)$$,'organizer can withdraw an unmoderated event');
+select results_eq($$update public.events set status='published' where title='Organizer event' returning status::text$$,
+  $$values ('published'::text)$$,'organizer can republish an unmoderated event');
+
+set local request.jwt.claim.sub='10000000-0000-0000-0000-000000000007';
+select lives_ok($$select public.set_event_status(90010,'published')$$,'admin can republish a moderated event');
+select is((select status::text from public.events where id=90010),'published','admin restores the publication status');
+select is((select is_moderated from public.events where id=90010),false,'admin republication lifts moderation');
+select throws_ok($$select public.set_event_status(90003,'published')$$,'P0001','event_not_publishable','admin restoration requires a moderated event');
+set local role anon;
+select is((select is_moderated from public.events where id=90010),false,'anonymous readers see a false flag after republication');
+set local role authenticated;
+set local request.jwt.claim.sub='10000000-0000-0000-0000-000000000001';
+select results_eq($$update public.events set status='unpublished' where id=90010 returning status::text$$,
+  $$values ('unpublished'::text)$$,'organizer can change status again after moderation is lifted');
+
+set local request.jwt.claim.sub='10000000-0000-0000-0000-000000000007';
 select throws_ok($$select public.approve_community_application((select id from public.community_applications where community_name='Cross-campus group'),'bad slug')$$,'P0001','invalid_slug','approval validates slug');
 select throws_ok($$select public.approve_community_application((select id from public.community_applications where community_name='Cross-campus group'),'valid')$$,'P0001','community_requires_campus','approval needs at least one campus');
 
