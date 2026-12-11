@@ -21,6 +21,8 @@ Keep the Turborepo monorepo, Next.js web app, shared UI and Supabase. Database m
 
 A public event can have a restricted audience. An authenticated event requires a session to view. The organizer and moderation views can also see their authorized drafts and hidden events. Upcoming queries filter status `published` and `starts_at > now()`. Campus selection is determined by the event's community campus associations. Personal Sede is just a profile preference.
 
+Platform administrators can withdraw an event for moderation. Only they can restore publication and clear the moderation flag, as described in [ADR 002](adr/002-event-moderation.md).
+
 Profiles, followers, topic preferences and event interest rows are private. The event team sees interest count and a registrant roster limited to full name and avatar. The attendee can share their own reservation reference with the team for manual check-in. Invitations are visible to the community Responsable and to an account with the matching confirmed email. Open entry and external forms do not create reservations in BeKampus.
 
 ## Query patterns

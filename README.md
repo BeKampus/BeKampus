@@ -12,7 +12,7 @@ The initial release is intentionally focused on UNAL Bogotá. Support for other 
 
 ## Project status
 
-The product definition and initial requirements are documented, and implementation decisions should follow the scope described there.
+The local Supabase stack includes the pilot schema, row-level security, explicit grants, demo data and pgTAP access tests. CI checks formatting, lint, types and the web build, then verifies migrations, database access and reservation concurrency. The web app has a Next.js shell and shared UI. Pilot screens are tracked in GitHub Issues.
 
 ## Documentation
 
@@ -20,3 +20,4 @@ The product definition and initial requirements are documented, and implementati
 - [Requirements](docs/REQUIREMENTS.md): functional requirements, quality constraints, and domain rules.
 - [Architecture](docs/ARCHITECTURE.md): technical principles, logical domains, and conceptual data model.
 - [Development](docs/DEVELOPMENT.md): local setup, environment variables, Supabase integration, database scripts, and quality checks.
+- [Pilot UI design draft](docs/DESIGN.md)

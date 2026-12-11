@@ -23,7 +23,7 @@ Run `pnpm dev` for the web app. Its proxy refreshes the session without requirin
 | `pnpm db:stop`  | Stops the local stack.                                                                                                   |
 | `pnpm db:reset` | **Erases the local database** and reapplies migrations and seed. Use a disposable stack or preserve data first.          |
 | `pnpm db:push`  | Applies pending migrations to the configured remote. Requires an explicit target and separate authorization.             |
-| `pnpm db:types` | Optional. Generates `apps/web/lib/supabase/database.types.ts` from the local database when a feature needs schema types. |
+| `pnpm db:types` | Generates `apps/web/lib/supabase/database.types.ts` from the running local database. |
 
 The migrations install the UNAL catalog, its sedes, the verified email domain and
 the initial topics in every environment. The local seed adds fictional
@@ -36,6 +36,26 @@ python3 scripts/verify-local-db.py
 ```
 
 pgTAP tests in `supabase/tests/database/` roll back and run in a single session. The separate script reapplies the seed and proves that a second independent connection waits for the first reservation and receives `event_full` after the first commits. Run it only on a fresh local stack. Its PostgreSQL container can be selected with `BEKAMPUS_DB_CONTAINER`. It removes its booking fixtures.
+
+After applying schema changes locally, regenerate and format the database types. Review and version the generated file with the migration so a fresh checkout can typecheck without Docker.
+
+```sh
+pnpm db:types
+pnpm exec prettier --write apps/web/lib/supabase/database.types.ts
+```
+
+## Local demo accounts
+
+From the repository root, run `python3 scripts/dev-users.py` after starting the seeded local stack. The script uses the project's loopback API and local Docker database. It can be run again after a reset or to restore the development password. It confirms the four accounts without sending email.
+
+| Role | Email |
+| --- | --- |
+| Platform administrator | `dev-admin@example.test` |
+| Owner of Colectivo Campus (demo) | `dev-owner@example.test` |
+| Verified UNAL student | `bekampus-dev-student@unal.edu.co` |
+| Visitor | `dev-visitor@example.test` |
+
+All four use `bekampus-local-123`. Keep these credentials local. You can pass `--url http://127.0.0.1:54321` to check an explicit local API address against the running project. The script runs on demand, independently of the seed and CI.
 
 ## Integration contracts
 
