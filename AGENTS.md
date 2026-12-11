@@ -8,6 +8,17 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 <!-- END:nextjs-agent-rules -->
 
+## Skills and tooling
+
+- React and Next.js: use `vercel-react-best-practices`.
+- UI, UX and accessibility: use `web-design-guidelines`.
+- Components and registries: use `shadcn`. Never run `npx shadcn@latest`; use the
+  pinned CLI: `pnpm --filter @workspace/ui exec shadcn <command> --cwd ../../apps/web`.
+- Database, auth and RLS: use `supabase` and `supabase-postgres-best-practices`.
+  Work only against the local Supabase stack.
+- For library documentation, use Context7. It complements, and does not replace,
+  the local Next.js docs required above.
+
 ## Sources of truth
 
 - Read `docs/PRODUCT.md`, `docs/REQUIREMENTS.md`, `docs/ARCHITECTURE.md`, `docs/DEVELOPMENT.md` and the relevant migrations before changing behavior. Record durable decisions in `docs/adr/`.
