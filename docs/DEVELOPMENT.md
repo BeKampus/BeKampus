@@ -15,6 +15,25 @@ The app needs no secret key. Preview and production use separate cloud environme
 
 Run `pnpm dev` for the web app. Its proxy refreshes the session without requiring a login on public routes.
 
+### Hosted development and Vercel Preview
+
+Use the `bekampus-dev` project in the separate **BeKampus Dev** Supabase organization for daily web development and Vercel Preview. Keep the local Docker stack for migration checks and local demo accounts. The [environment decision](adr/003-hosted-development-environment.md) describes the separation from production.
+
+1. Use the `bekampus-dev` API URL and publishable key in `apps/web/.env.local`. Set the same two variables for **Preview** in Vercel, then start a new preview deployment to pick up the values. Leave the Production variables assigned to the production project.
+2. In Supabase, enable the Data API and disable automatic grants on new tables. Verify that RLS is on and that the migrations have the intended explicit grants.
+3. Use the **session pooler connection string from `bekampus-dev`** for remote database maintenance. Keep it in a private shell variable named `BEKAMPUS_DEV_DB_URL`. Use the project-specific database username and require TLS. Verify the project reference in the username and review the dry run before applying migrations.
+
+   ```sh
+   pnpm exec supabase db push --remote="$BEKAMPUS_DEV_DB_URL" --skip-vault --dry-run
+   pnpm exec supabase db push --remote="$BEKAMPUS_DEV_DB_URL" --skip-vault
+   pnpm exec supabase migration list --remote="$BEKAMPUS_DEV_DB_URL"
+   pnpm exec supabase db query --remote="$BEKAMPUS_DEV_DB_URL" --file supabase/preview-seed.sql
+   ```
+
+4. Open the deployed Preview signed out. Check the home feed, event details and search. Drafts and sign-in-only events must be unavailable, including by direct URL. Public canceled events can open by direct URL and must be absent from the upcoming agenda. The seed creates dates relative to when each event is first inserted. Update the seeded dates in development if the agenda ages out.
+
+The preview seed contains clearly labeled fictional events and communities. It is outside the migration chain and the automatic local seed, so applying migrations alone never loads it.
+
 ## Database workflow
 
 | Command         | Effect                                                                                                                   |
@@ -27,8 +46,8 @@ Run `pnpm dev` for the web app. Its proxy refreshes the session without requirin
 
 The migrations install the UNAL catalog, its sedes, the verified email domain and
 the initial topics in every environment. The local seed adds fictional
-communities and events. It contains no accounts. Keep the demo seed out of
-hosted environments. After a clean local reset, run:
+communities and events. It contains no accounts. Keep the local demo seed out of
+hosted environments and use the separate preview seed only in `bekampus-dev`. After a clean local reset, run:
 
 ```sh
 pnpm exec supabase test db
