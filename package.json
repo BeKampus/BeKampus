@@ -13,7 +13,8 @@
     "db:stop": "supabase stop",
     "db:reset": "supabase db reset",
     "db:push": "supabase db push",
-    "db:types": "supabase gen types typescript --local > apps/web/lib/supabase/database.types.ts"
+    "db:types": "supabase gen types typescript --local > apps/web/lib/supabase/database.types.ts",
+    "test": "pnpm --filter web test"
   },
   "devDependencies": {
     "@workspace/eslint-config": "workspace:*",
