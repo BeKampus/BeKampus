@@ -1,0 +1,28 @@
+@import "@workspace/ui/globals.css";
+@source "../{app,components,lib}/**/*.{ts,tsx}";
+
+@theme inline {
+  --color-brand: var(--color-green-600);
+  --color-brand-strong: var(--color-green-700);
+  --color-canvas: var(--canvas);
+  --color-track: var(--track);
+  --shadow-field: 0 3px 16px #0002;
+  --shadow-panel: 0 4px 28px #0002;
+  --shadow-search: 0 5px 22px #0002, 0 1px 3px #0001;
+  --shadow-menu: 0 6px 30px #0002;
+  --shadow-trigger: 0 5px 25px #0000001a;
+  --shadow-drawer: 0 4px 22px #0003;
+  --shadow-fade: 0 -8px 14px var(--background);
+  --shadow-dock: 0 6px 24px #0002, 0 1px 4px #0001;
+  --shadow-topic: 0 2px 4px #0003, inset 0 -2px 3px #0001;
+}
+
+:root {
+  --canvas: var(--color-gray-100);
+  --track: oklch(0.935 0 0);
+}
+
+.dark {
+  --canvas: var(--color-neutral-950);
+  --track: var(--color-neutral-800);
+}
