@@ -89,7 +89,8 @@ All four use `bekampus-local-123`. Keep these credentials local. You can pass `-
 pnpm format:check
 pnpm lint
 pnpm typecheck
+pnpm test
 pnpm build
 ```
 
-`pnpm format` remains a local write command. The TypeScript step generates Next route types before checking. The required GitHub check also tests the Supabase database in a disposable local stack.
+`pnpm format` remains a local write command. The TypeScript step generates Next route types before checking. The web tests cover search URL criteria, suggestions and session proxy matching without contacting a Supabase instance. The required GitHub check also tests the Supabase database in a disposable local stack.

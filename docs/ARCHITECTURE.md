@@ -25,6 +25,10 @@ Platform administrators can withdraw an event for moderation. Only they can rest
 
 Profiles, followers, topic preferences and event interest rows are private. The event team sees interest count and a registrant roster limited to full name and avatar. The attendee can share their own reservation reference with the team for manual check-in. Invitations are visible to the community Responsable and to an account with the matching confirmed email. Open entry and external forms do not create reservations in BeKampus.
 
+## Public navigation and search
+
+The web app owns navigation, routes and search state. Keep reusable primitives in `packages/ui`. [ADR 004](adr/004-public-search.md) describes the URL handoff, public suggestions and scope of the navbar.
+
 ## Query patterns
 
 - **Sede:** filter `events.campus_id`. **Institution of the venue:** join `events.campus_id = campuses.id` and filter `campuses.institution_id`. If you want an online event's affiliated institution, join through its community's sedes instead. For admission, filter `event_audience_institutions`.
