@@ -1,7 +1,7 @@
 import type { Metadata } from "next"
-import { Geist_Mono, Inter } from "next/font/google"
+import { Geist_Mono, Lato } from "next/font/google"
 
-import "@workspace/ui/globals.css"
+import "./globals.css"
 import { ThemeProvider } from "@/components/theme-provider"
 import { cn } from "@workspace/ui/lib/utils"
 
@@ -11,7 +11,11 @@ export const metadata: Metadata = {
     "Descubre eventos y comunidades en la Universidad Nacional de Colombia, sede Bogotá.",
 }
 
-const inter = Inter({ subsets: ["latin"], variable: "--font-sans" })
+const lato = Lato({
+  subsets: ["latin"],
+  weight: ["400", "700", "900"],
+  variable: "--font-sans",
+})
 
 const fontMono = Geist_Mono({
   subsets: ["latin"],
@@ -31,10 +35,10 @@ export default function RootLayout({
         "antialiased",
         fontMono.variable,
         "font-sans",
-        inter.variable
+        lato.variable
       )}
     >
-      <body>
+      <body className="has-[dialog[data-navigation-drawer][open]]:overflow-hidden">
         <ThemeProvider>{children}</ThemeProvider>
       </body>
     </html>
