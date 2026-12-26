@@ -34,6 +34,14 @@ Use the `bekampus-dev` project in the separate **BeKampus Dev** Supabase organiz
 
 The preview seed contains clearly labeled fictional events and communities. It is outside the migration chain and the automatic local seed, so applying migrations alone never loads it.
 
+### Public production and the development domain
+
+- `bekampus.com` (redirects to `www.bekampus.com`) uses Vercel Production from `main` and the `bekampus-web` Supabase project. Keep real data here; never run the local or preview seed against production.
+- Vercel Preview uses `bekampus-dev`. Use the protected branch URL while developing an issue. `dev.bekampus.com` is reserved for the active feature branch; reassign it in Vercel when changing branches or before deleting the previous branch. Keep Vercel Authentication enabled and verify that the preview domain requires sign-in before sharing it.
+- Cloudflare manages the DNS zone. Configure the `dev` CNAME using the value shown in Vercel's domain settings (DNS only), without changing the apex or `www` records.
+
+Production schema rollouts require separate approval. Use the production session pooler connection string in a private shell variable, verify the project reference, run `supabase db push --remote="$BEKAMPUS_PROD_DB_URL" --skip-vault --dry-run`, review the pending migrations and then run the same command without `--dry-run`. Never pass `--include-seed`. Verify the remote migration history and public discovery after the rollout. The initial four repository migrations were applied to `bekampus-web` on 2026-12-26.
+
 ## Database workflow
 
 | Command         | Effect                                                                                                                   |
