@@ -21,8 +21,3 @@
   --canvas: var(--color-gray-100);
   --track: oklch(0.935 0 0);
 }
-
-.dark {
-  --canvas: var(--color-neutral-950);
-  --track: var(--color-neutral-800);
-}

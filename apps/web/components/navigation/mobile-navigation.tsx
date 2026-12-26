@@ -9,7 +9,6 @@ import {
 } from "lucide-react"
 
 import { cn } from "@workspace/ui/lib/utils"
-import { ThemeToggle } from "./navigation-menu"
 import { ModeTabs } from "./mode-tabs"
 import { MobileDrawer } from "./mobile-drawer"
 import type { SearchForm } from "./use-search-form"
@@ -136,8 +135,6 @@ export function MobileNavigation({
           <CircleUserRound aria-hidden size={20} strokeWidth={1.6} />
           Ingresar
         </button>
-        <span aria-hidden className="mr-1 h-5 w-px bg-border" />
-        <ThemeToggle compact />
       </div>
       <dialog
         ref={drawer}

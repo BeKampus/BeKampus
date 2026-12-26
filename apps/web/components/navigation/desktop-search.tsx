@@ -191,7 +191,7 @@ function DesktopPanel({
   return (
     <div
       className={cn(
-        "absolute top-full z-10 mt-3 h-(--panel-height) -translate-x-1/2 overflow-hidden rounded-[2rem] bg-background shadow-panel motion-safe:transition-[left,width,height,opacity] motion-safe:duration-250 motion-safe:ease-out dark:ring dark:ring-border",
+        "absolute top-full z-10 mt-3 h-(--panel-height) -translate-x-1/2 overflow-hidden rounded-[2rem] bg-background shadow-panel motion-safe:transition-[left,width,height,opacity] motion-safe:duration-250 motion-safe:ease-out",
         active === "query"
           ? "left-1/4 w-1/2"
           : active === "place"

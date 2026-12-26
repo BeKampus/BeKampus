@@ -2,7 +2,6 @@ import type { Metadata } from "next"
 import { Geist_Mono, Lato } from "next/font/google"
 
 import "./globals.css"
-import { ThemeProvider } from "@/components/theme-provider"
 import { cn } from "@workspace/ui/lib/utils"
 
 export const metadata: Metadata = {
@@ -30,16 +29,15 @@ export default function RootLayout({
   return (
     <html
       lang="es"
-      suppressHydrationWarning
       className={cn(
-        "antialiased",
+        "antialiased scheme-light",
         fontMono.variable,
         "font-sans",
         lato.variable
       )}
     >
       <body className="has-[dialog[data-navigation-drawer][open]]:overflow-hidden">
-        <ThemeProvider>{children}</ThemeProvider>
+        {children}
       </body>
     </html>
   )

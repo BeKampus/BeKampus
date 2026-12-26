@@ -34,16 +34,7 @@ function Logo() {
         width={180}
         height={52}
         fetchPriority="high"
-        className="hidden h-auto w-full lg:block dark:lg:hidden"
-      />
-      <Image
-        src="/navigation/bekampus-dark.webp"
-        unoptimized
-        alt="BeKampus"
-        width={180}
-        height={52}
-        fetchPriority="high"
-        className="hidden h-auto w-full dark:lg:block"
+        className="hidden h-auto w-full lg:block"
       />
     </Link>
   )
