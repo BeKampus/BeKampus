@@ -17,7 +17,8 @@ async function fetchSuggestions(
   url: string,
   signal?: AbortSignal
 ): Promise<Suggestion[]> {
-  const response = await fetch(url, { signal, credentials: "omit" })
+  // Keep Vercel Preview authentication cookies on same-origin requests.
+  const response = await fetch(url, { signal, credentials: "same-origin" })
   if (!response.ok) throw new Error("Failed to load suggestions")
   return response.json()
 }

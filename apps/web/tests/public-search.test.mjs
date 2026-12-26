@@ -81,7 +81,7 @@ test("empty fields reuse in-flight and fresh requests, but retry failures", asyn
   t.mock.method(Date, "now", () => now)
   let fail = false
   const fetch = t.mock.method(globalThis, "fetch", async (url, options) => {
-    assert.equal(options.credentials, "omit")
+    assert.equal(options.credentials, "same-origin")
     return Response.json([], { status: fail ? 503 : 200 })
   })
   const first = initialSuggestions("events", "query")
@@ -214,7 +214,10 @@ test("suggestions are public, bounded, cacheable and preserve topics and exact p
     throw new Error("Unexpected fixture table")
   })
   const request = (params) =>
-    GET({ nextUrl: new URL("http://localhost/search/suggestions?" + params) })
+    GET({
+      nextUrl: new URL("http://localhost/search/suggestions?" + params),
+      headers: new Headers({ cookie: "preview=fixture; session=fixture" }),
+    })
 
   assert.deepEqual(await getCategories(), [
     { slug: "cultura", name: "Cultura" },
