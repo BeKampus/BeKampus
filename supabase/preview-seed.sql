@@ -34,6 +34,8 @@ on conflict do nothing;
 with sample(community_slug, title, days, location, status, visibility, attendance_mode, capacity) as (
   values
     ('preview-colectivo-creativo', 'Laboratorio de fotografía (prueba)', 3, 'Biblioteca Central', 'published', 'public', 'in_app', 20),
+    ('preview-colectivo-creativo', 'Festival de bandas (prueba)', 4, 'Plaza Central', 'published', 'public', 'open_entry', null),
+    ('preview-colectivo-creativo', 'Taller de cerámica (prueba)', 11, 'Taller de Artes', 'published', 'public', 'in_app', 10),
     ('preview-club-tecnologia', 'Taller de programación (prueba)', 6, 'Aula de Tecnología', 'published', 'public', 'in_app', 12),
     ('preview-campus-activo', 'Voleibol abierto (prueba)', 8, 'Centro Deportivo', 'published', 'public', 'open_entry', null),
     ('preview-colectivo-creativo', 'Lectura cancelada (prueba)', 9, 'Biblioteca Central', 'canceled', 'public', 'open_entry', null),
@@ -62,6 +64,23 @@ join public.community_topics ct on ct.community_id = c.id
 where c.slug in ('preview-colectivo-creativo', 'preview-club-tecnologia', 'preview-campus-activo')
   and e.title like '% (prueba)'
 on conflict do nothing;
+
+update public.communities c set banner_url = '/examples/' || sample.image || '.webp'
+from (values
+  ('preview-colectivo-creativo','mural'), ('preview-club-tecnologia','robotics'),
+  ('preview-campus-activo','friends')
+) as sample(slug, image)
+where c.slug = sample.slug and (c.banner_url is null or c.banner_url = '/feed/' || sample.image || '.webp');
+
+update public.events e set cover_url = '/examples/' || sample.image || '.webp'
+from public.communities c join (values
+  ('preview-colectivo-creativo','Laboratorio de fotografía (prueba)','photography'),
+  ('preview-colectivo-creativo','Festival de bandas (prueba)','concert'),
+  ('preview-colectivo-creativo','Taller de cerámica (prueba)','pottery'),
+  ('preview-club-tecnologia','Taller de programación (prueba)','coding'),
+  ('preview-campus-activo','Voleibol abierto (prueba)','volleyball')
+) as sample(slug, title, image) on c.slug = sample.slug
+where e.community_id = c.id and e.title = sample.title and (e.cover_url is null or e.cover_url = '/feed/' || sample.image || '.webp');
 
 end;
 $preview_seed$;
