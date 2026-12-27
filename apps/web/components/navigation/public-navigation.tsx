@@ -50,6 +50,8 @@ function PublicNavigation({
   form: SearchForm
   children?: ReactNode
 }) {
+  // Native fragment navigation moves keyboard focus to the feed as well as scrolling.
+  const SkipLink = form.results ? Link : "a"
   const { setPanel, restore } = form
   const watchWidth = useCallback(
     (notify: () => void) => {
@@ -71,12 +73,12 @@ function PublicNavigation({
   )
   return (
     <header className="relative z-30 text-foreground [&_button:enabled]:cursor-pointer [&_button:enabled]:touch-manipulation [&_button:not([data-segment]):focus-visible]:outline-2 [&_button:not([data-segment]):focus-visible]:-outline-offset-2 [&_button:not([data-segment]):focus-visible]:outline-brand-strong">
-      <Link
+      <SkipLink
         href="#content"
         className="sr-only z-50 rounded-full bg-background px-4 py-2 focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
       >
         Saltar al contenido
-      </Link>
+      </SkipLink>
       {/* Render both layouts during SSR; CSS selects the visible one until hydration. */}
       {desktop !== false && (
         <DesktopNavigation form={form}>{children}</DesktopNavigation>

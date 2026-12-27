@@ -9,6 +9,7 @@ import {
 } from "lucide-react"
 
 import { cn } from "@workspace/ui/lib/utils"
+import { Notch } from "./notch"
 import { ModeTabs } from "./mode-tabs"
 import { MobileDrawer } from "./mobile-drawer"
 import type { SearchForm } from "./use-search-form"
@@ -116,10 +117,22 @@ export function MobileNavigation({
       <div
         onFocusCapture={() => setHidden(false)}
         className={cn(
-          "fixed bottom-[max(1rem,env(safe-area-inset-bottom))] left-1/2 flex w-[min(21rem,100%-2rem)] -translate-x-1/2 items-center rounded-full border border-foreground/10 bg-background/95 p-1.5 text-sm font-bold shadow-dock backdrop-blur-xl motion-safe:transition-transform motion-safe:duration-250",
+          "fixed left-1/2 flex -translate-x-1/2 items-center p-1.5 text-sm font-bold motion-safe:transition-transform motion-safe:duration-250",
+          form.results
+            ? "bottom-[max(1rem,env(safe-area-inset-bottom))] w-[min(21rem,100%-2rem)] rounded-full border border-foreground/10 bg-background/95 shadow-dock backdrop-blur-xl"
+            : "bottom-0 w-[min(18rem,100%-4rem)] rounded-t-3xl bg-background pb-[calc(1rem+env(safe-area-inset-bottom))] drop-shadow-[0_-3px_8px_rgb(0_0_0/0.12)]",
           hidden && "translate-y-[calc(100%+2rem+env(safe-area-inset-bottom))]"
         )}
       >
+        {!form.results && (
+          <>
+            <Notch inverted />
+            <span
+              aria-hidden
+              className="pointer-events-none absolute bottom-0 left-1/2 h-[calc(1rem+env(safe-area-inset-bottom))] w-screen -translate-x-1/2 bg-background"
+            />
+          </>
+        )}
         <Link
           href={feedPaths.all}
           className="flex h-11 flex-1 items-center justify-center gap-2 rounded-full bg-brand-strong text-white transition-colors hover:bg-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-strong"

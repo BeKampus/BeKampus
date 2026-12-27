@@ -8,10 +8,9 @@ export function useDesktopScroll(
   const [scrolled, setScrolled] = useState(false)
 
   useEffect(() => {
-    if (!results) return
     function onScroll() {
-      const compact = window.scrollY > 88
-      if (compact && !scrolled && !editing) onCollapse()
+      const compact = window.scrollY > (results ? 88 : 0)
+      if (results && compact && !scrolled && !editing) onCollapse()
       setScrolled(compact)
     }
     onScroll()

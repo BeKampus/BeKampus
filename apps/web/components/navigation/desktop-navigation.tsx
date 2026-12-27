@@ -6,6 +6,7 @@ import { CircleUserRound } from "lucide-react"
 import { NavigationMenu } from "./navigation-menu"
 import { cn } from "@workspace/ui/lib/utils"
 import { feedPaths, type Field } from "@/lib/public-search"
+import { Notch } from "./notch"
 import { ModeTabs } from "./mode-tabs"
 import { DesktopSearch } from "./desktop-search"
 import type { SearchForm } from "./use-search-form"
@@ -38,24 +39,6 @@ function Logo() {
       />
     </Link>
   )
-}
-
-function Notch() {
-  return [false, true].map((right) => (
-    <svg
-      key={String(right)}
-      aria-hidden
-      width="27"
-      height="44"
-      viewBox="0 0 27 44"
-      className={cn(
-        "absolute top-0 fill-background",
-        right ? "-right-6.5 -scale-x-100" : "-left-6.5"
-      )}
-    >
-      <path d="M27 44C26 29 16 16 0 16V0H27Z" />
-    </svg>
-  ))
 }
 
 export function DesktopNavigation({
@@ -158,7 +141,7 @@ export function DesktopNavigation({
           notched
             ? "max-w-[min(46rem,100%-8rem)] rounded-b-3xl lg:max-w-4xl xl:max-w-5xl"
             : "max-w-full border-b",
-          scrolled && "shadow-sm"
+          scrolled && (results ? "shadow-sm" : "shadow-search")
         )}
       >
         {!results && <Notch />}
