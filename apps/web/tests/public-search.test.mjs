@@ -270,3 +270,19 @@ test("suggestions are public, bounded, cacheable and preserve topics and exact p
   assert.equal(unavailable.status, 503)
   assert.equal(unavailable.headers.get("Cache-Control"), "no-store")
 })
+
+test("feed dates follow Bogotá at UTC midnight and round trip through search", async () => {
+  const { bogotaDate, shiftDate } = await import("../lib/public-search.ts")
+  const today = bogotaDate(new Date("2027-01-01T04:59:59Z"))
+  assert.equal(today, "2026-12-31")
+  const tomorrow = shiftDate(today, 1)
+  assert.equal(tomorrow, "2027-01-01")
+  assert.equal(bogotaDate(new Date("2027-01-01T05:00:00Z")), tomorrow)
+  const search = { mode: "events", from: tomorrow, to: tomorrow }
+  const url = new URL(searchPath(search), "https://bekampus.example")
+  assert.deepEqual(parseSearch(Object.fromEntries(url.searchParams)), {
+    ...search,
+    query: undefined,
+    place: undefined,
+  })
+})
