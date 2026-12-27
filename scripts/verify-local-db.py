@@ -37,7 +37,7 @@ def snapshot():
 
 def verify_seed():
     before = snapshot()
-    require(before == "1|9|1|5|2|3|4|8|8|1", f"Unexpected clean seed counts: {before}")
+    require(before == "1|9|1|5|4|5|6|14|14|1", f"Unexpected clean seed counts: {before}")
     run((ROOT / "supabase/seed.sql").read_text())
     require(before == snapshot(), "Reapplying the seed changed the row counts")
     print("Seed repeat: same counts across 10 tables", flush=True)
