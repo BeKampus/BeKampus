@@ -30,7 +30,7 @@ Adapt the underlying principles to campus content. Develop BeKampus layouts, vis
 
 ## Approved decisions
 
-The documented product behavior, language, business timezone, UI states and accessibility target apply to design reviews. The navbar, current green utilities, Lato, Geist Mono, the feed's Instrument Serif and shadcn defaults are implementation baselines. Brand-specific visual choices await approval.
+The documented product behavior, language, business timezone, UI states and accessibility target apply to design reviews. The navbar, current green utilities, Lato, Geist Mono, and shadcn defaults are implementation baselines. Brand-specific visual choices await approval.
 
 When the maintainer approves a visual decision, record its date, scope and evidence or issue link here. Put durable architectural or product-rule changes in [ADRs](adr/) and link them from the entry.
 
