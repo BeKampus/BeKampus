@@ -11,8 +11,8 @@ import {
 } from "lucide-react"
 import { cn } from "@workspace/ui/lib/utils"
 import { normalize, type TextFieldId } from "@/lib/public-search"
-import { useSuggestions } from "./use-suggestions"
-import type { SearchForm } from "./use-search-form"
+import { useSuggestions } from "../use-suggestions"
+import type { SearchForm } from "../use-search-form"
 
 const icons = {
   event: [CalendarDays, "bg-rose-50 text-rose-600"],

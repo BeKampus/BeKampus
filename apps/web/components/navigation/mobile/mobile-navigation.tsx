@@ -9,10 +9,10 @@ import {
 } from "lucide-react"
 
 import { cn } from "@workspace/ui/lib/utils"
-import { Notch } from "./notch"
-import { ModeTabs } from "./mode-tabs"
+import { Notch } from "../shared/notch"
+import { ModeTabs } from "../shared/mode-tabs"
 import { MobileDrawer } from "./mobile-drawer"
-import type { SearchForm } from "./use-search-form"
+import type { SearchForm } from "../search/use-search-form"
 
 function MobileTrigger({
   fields,

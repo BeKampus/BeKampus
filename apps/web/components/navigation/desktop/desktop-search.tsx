@@ -2,9 +2,13 @@ import { useEffect, useRef, useId, type RefObject } from "react"
 import { Search } from "lucide-react"
 import { cn } from "@workspace/ui/lib/utils"
 import { modes, type Field } from "@/lib/public-search"
-import { ModeIcon } from "./mode-tabs"
-import { ClearField, TextField, SearchPanel } from "./search-panel"
-import type { SearchForm } from "./use-search-form"
+import { ModeIcon } from "../shared/mode-tabs"
+import {
+  ClearField,
+  TextField,
+  SearchPanel,
+} from "../search/components/search-panel"
+import type { SearchForm } from "../search/use-search-form"
 
 type Expand = (id: Field, trigger: HTMLButtonElement) => void
 

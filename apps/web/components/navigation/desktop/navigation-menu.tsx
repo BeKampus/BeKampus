@@ -3,7 +3,7 @@ import { useState } from "react"
 import { feedPaths } from "@/lib/public-search"
 import { Popover } from "@base-ui/react/popover"
 import { CircleHelp, Menu } from "lucide-react"
-import { ModeIcon } from "./mode-tabs"
+import { ModeIcon } from "../shared/mode-tabs"
 
 export function NavigationMenu() {
   const [open, setOpen] = useState(false)

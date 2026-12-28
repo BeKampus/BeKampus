@@ -1,9 +1,9 @@
 import { useId, useLayoutEffect, useRef, useState } from "react"
 import { ChevronDown, Search, X } from "lucide-react"
 import { cn } from "@workspace/ui/lib/utils"
-import { ModeTabs } from "./mode-tabs"
-import { SearchPanel, TextField } from "./search-panel"
-import type { SearchForm } from "./use-search-form"
+import { ModeTabs } from "../shared/mode-tabs"
+import { SearchPanel, TextField } from "../search/components/search-panel"
+import type { SearchForm } from "../search/use-search-form"
 
 export function MobileDrawer({
   form,

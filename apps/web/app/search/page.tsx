@@ -1,5 +1,5 @@
 import { ResultsNavigation } from "@/components/navigation/public-navigation"
-import { getFields } from "@/components/navigation/search-fields"
+import { getFields } from "@/components/navigation/search/search-fields"
 import { getCategories, isCampusPlace } from "@/lib/search-suggestions"
 import { parseSearch, searchPath, searchText } from "@/lib/public-search"
 

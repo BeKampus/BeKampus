@@ -31,10 +31,11 @@ registerHooks({
   },
 })
 
-const { getFields } = await import("../components/navigation/search-fields.ts")
+const { getFields } =
+  await import("../components/navigation/search/search-fields.ts")
 const { GET } = await import("../app/search/suggestions/route.ts")
 const { initialSuggestions } =
-  await import("../components/navigation/use-suggestions.ts")
+  await import("../components/navigation/search/use-suggestions.ts")
 const { getCategories, isCampusPlace } =
   await import("../lib/search-suggestions.ts")
 const { config } = await import("../proxy.ts")

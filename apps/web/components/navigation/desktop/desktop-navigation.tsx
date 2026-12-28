@@ -6,10 +6,10 @@ import { CircleUserRound } from "lucide-react"
 import { NavigationMenu } from "./navigation-menu"
 import { cn } from "@workspace/ui/lib/utils"
 import { feedPaths, type Field } from "@/lib/public-search"
-import { Notch } from "./notch"
-import { ModeTabs } from "./mode-tabs"
+import { Notch } from "../shared/notch"
+import { ModeTabs } from "../shared/mode-tabs"
 import { DesktopSearch } from "./desktop-search"
-import type { SearchForm } from "./use-search-form"
+import type { SearchForm } from "../search/use-search-form"
 import { useDesktopScroll } from "./use-desktop-scroll"
 
 function Logo() {

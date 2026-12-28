@@ -4,10 +4,10 @@ import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { useCallback, useSyncExternalStore, type ReactNode } from "react"
 import { feedMode, type Search, type Topic } from "@/lib/public-search"
-import { DesktopNavigation } from "./desktop-navigation"
-import { MobileNavigation } from "./mobile-navigation"
-import { TopicStrip } from "./topic-strip"
-import { useSearchForm, type SearchForm } from "./use-search-form"
+import { DesktopNavigation } from "./desktop/desktop-navigation"
+import { MobileNavigation } from "./mobile/mobile-navigation"
+import { TopicStrip } from "./shared/topic-strip"
+import { useSearchForm, type SearchForm } from "./search/use-search-form"
 
 export function FeedNavigation() {
   const mode = feedMode(usePathname())

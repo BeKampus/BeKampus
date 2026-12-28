@@ -18,7 +18,7 @@ import {
   type TextFieldId,
 } from "@/lib/public-search"
 import { Suggestions } from "./suggestions"
-import type { SearchForm } from "./use-search-form"
+import type { SearchForm } from "../use-search-form"
 
 const DatePanel = lazy(() => import("./date-panel"))
 const kindIcons = {
