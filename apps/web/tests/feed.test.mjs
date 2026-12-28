@@ -72,3 +72,40 @@ test("date rows and community types narrow the corresponding catalog queries", a
   ])
   assert.equal(requests[1].searchParams.get("kind"), "eq.student_group")
 })
+
+test("campus rows share the institution and have no seven-day cutoff", async () => {
+  const requests = []
+  const client = catalog(requests)
+  const now = new Date("2026-12-28T13:00:00Z")
+  const scope = { institution: "Universidad Nacional de Colombia" }
+  await feedEvents(client, 8, now, undefined, scope)
+  await feedCommunities(client, 8, undefined, scope)
+
+  for (const { searchParams } of requests) {
+    assert.equal(
+      searchParams.get("community_campuses.campuses.institutions.name"),
+      `eq.${scope.institution}`
+    )
+    assert.match(
+      searchParams.get("select"),
+      /campuses!inner\(name,institutions!inner/
+    )
+  }
+  assert.deepEqual(requests[0].searchParams.getAll("starts_at"), [
+    `gt.${now.toISOString()}`,
+  ])
+})
+
+test("topic rows match the parent and its children in each catalog", async () => {
+  const requests = []
+  const client = catalog(requests)
+  const scope = { topicIds: [1, 3, 5] }
+  await feedEvents(client, 8, new Date(), undefined, scope)
+  await feedCommunities(client, 8, undefined, scope)
+
+  const [events, communities] = requests.map((url) => url.searchParams)
+  assert.match(events.get("select"), /event_topics!inner/)
+  assert.equal(events.get("event_topics.topic_id"), "in.(1,3,5)")
+  assert.match(communities.get("select"), /community_topics!inner/)
+  assert.equal(communities.get("community_topics.topic_id"), "in.(1,3,5)")
+})
