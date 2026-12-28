@@ -53,7 +53,7 @@ export default function DatePanel({
               setMonth(asDay(preset.from))
               update({ from: preset.from, to: preset.to })
             }}
-            className="flex min-h-[72px] flex-col justify-center rounded-2xl border border-foreground/15 px-2 text-left text-sm leading-4 transition-colors hover:border-foreground aria-pressed:border-foreground aria-pressed:bg-muted min-[375px]:px-3 md:px-4 md:text-base max-md:landscape:min-h-12"
+            className="flex min-h-18 flex-col justify-center rounded-2xl border border-foreground/15 px-2 text-left text-sm leading-4 transition-colors hover:border-foreground aria-pressed:border-foreground aria-pressed:bg-muted min-[375px]:px-3 md:px-4 md:text-base max-md:landscape:min-h-12"
           >
             <strong>{preset.label}</strong>
             <span className="mt-1 text-xs text-muted-foreground md:text-sm">

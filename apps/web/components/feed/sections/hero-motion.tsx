@@ -89,7 +89,7 @@ export function HeroMotion({
       ref={hero}
       className={cn(
         className,
-        "group/hero [--hero-scroll:0px] data-motion-outside:[&_*]:[animation-play-state:paused]! data-motion-paused:[&_*]:[animation-play-state:paused]!"
+        "group/hero [--hero-scroll:0px] data-motion-outside:**:paused! data-motion-paused:**:paused!"
       )}
       data-motion-paused={paused || undefined}
     >

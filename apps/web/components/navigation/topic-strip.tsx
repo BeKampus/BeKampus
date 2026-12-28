@@ -102,7 +102,7 @@ export function TopicStrip({
               scroll={false}
               prefetch={false}
               aria-current={slug === search.topic ? "true" : undefined}
-              className="flex h-10 shrink-0 snap-start items-center gap-1.5 rounded-full bg-background px-3 text-sm whitespace-nowrap shadow-topic transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand-strong aria-[current=true]:bg-muted aria-[current=true]:shadow-inner min-[900px]:basis-1/6 md:h-[72px] md:basis-1/5 md:flex-col md:justify-center md:rounded-none md:border-b-2 md:border-transparent md:p-0 md:text-[13px] md:font-bold md:text-muted-foreground md:shadow-none md:aria-[current=true]:border-foreground md:aria-[current=true]:bg-transparent md:aria-[current=true]:text-foreground md:aria-[current=true]:shadow-none lg:basis-1/8 xl:basis-1/9"
+              className="flex h-10 shrink-0 snap-start items-center gap-1.5 rounded-full bg-background px-3 text-sm whitespace-nowrap shadow-topic transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand-strong aria-current:bg-muted aria-current:shadow-inner min-[900px]:basis-1/6 md:h-18 md:basis-1/5 md:flex-col md:justify-center md:rounded-none md:border-b-2 md:border-transparent md:p-0 md:text-[13px] md:font-bold md:text-muted-foreground md:shadow-none md:aria-current:border-foreground md:aria-current:bg-transparent md:aria-current:text-foreground md:aria-current:shadow-none lg:basis-1/8 xl:basis-1/9"
             >
               <Icon
                 aria-hidden

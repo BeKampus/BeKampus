@@ -90,7 +90,7 @@ export function ModeTabs({ mode, onChange }: ModeTabsProps) {
         const selected = mode === key
         const className = cn(
           "group relative flex shrink-0 items-center rounded-lg text-[13px] transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-brand-strong md:gap-1.5 md:pr-2 md:pb-1 md:text-base md:font-bold lg:pr-3",
-          "after:absolute after:inset-x-0 after:bottom-0 after:h-[3px] after:rounded-full after:bg-foreground motion-safe:after:transition-transform motion-safe:after:duration-200",
+          "after:absolute after:inset-x-0 after:bottom-0 after:h-0.75 after:rounded-full after:bg-foreground motion-safe:after:transition-transform motion-safe:after:duration-200",
           selected
             ? "font-bold text-foreground"
             : "text-muted-foreground after:scale-x-0",

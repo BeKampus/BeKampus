@@ -96,7 +96,7 @@ export function Hero({ mode }: { mode: Mode }) {
         </p>
         <a
           href="#discover"
-          className="mt-5 inline-flex min-h-12 items-center gap-3 rounded-full bg-[#063e30] py-2 pr-2 pl-5 font-black text-white shadow-[0_3px_0_#032c23] transition-colors hover:bg-[#12543e] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#062f23] motion-safe:transition-[background-color,transform,box-shadow] motion-safe:active:translate-y-[3px] motion-safe:active:shadow-none md:mt-6 xl:text-lg"
+          className="mt-5 inline-flex min-h-12 items-center gap-3 rounded-full bg-[#063e30] py-2 pr-2 pl-5 font-black text-white shadow-[0_3px_0_#032c23] transition-colors hover:bg-[#12543e] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#062f23] motion-safe:transition-[background-color,transform,box-shadow] motion-safe:active:translate-y-0.75 motion-safe:active:shadow-none md:mt-6 xl:text-lg"
         >
           {action}
           <span className="grid size-8 place-items-center rounded-full bg-[#ffda75] text-[#063e30]">

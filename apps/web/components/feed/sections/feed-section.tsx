@@ -87,11 +87,11 @@ export function FeedLoading({
         topics ? (
           <Skeleton
             key={index}
-            className="aspect-[3/2] w-full min-w-0 rounded-3xl"
+            className="aspect-3/2 w-full min-w-0 rounded-3xl"
           />
         ) : (
           <div key={index} className="flex flex-col gap-2.5">
-            <Skeleton className="aspect-[8/5] rounded-3xl" />
+            <Skeleton className="aspect-8/5 rounded-3xl" />
             <Skeleton className="h-4 w-3/4" />
             <Skeleton className="h-4 w-1/2" />
           </div>

@@ -39,7 +39,7 @@ function CampusPainting() {
       <PaintedLayer
         mobile="[--region:8%_13%_at_82%_72%]"
         desktop="sm:[--region:6%_11%_at_87%_77%]"
-        className="origin-[85%_85%] animate-hero-sway [--sway:1.5deg] [animation-delay:-2s] [animation-duration:1.8s]"
+        className="origin-[85%_85%] animate-hero-sway animation-duration-[1.8s] [--sway:1.5deg] [animation-delay:-2s]"
       />
     </>
   )
@@ -56,7 +56,7 @@ function CampusSky() {
       </div>
       <div className="absolute top-1/2 right-[4%] w-[12%] animate-hero-flight text-[#24696c] sm:top-[56%] sm:w-[8%]">
         <svg
-          className="overflow-visible [&_path]:origin-bottom [&_path]:animate-hero-flap [&_path]:[transform-box:fill-box]"
+          className="overflow-visible [&_path]:origin-bottom [&_path]:animate-hero-flap [&_path]:transform-fill"
           viewBox="0 0 98 36"
           fill="none"
           stroke="currentColor"
@@ -94,7 +94,7 @@ function Cyclist() {
           <path d="m7 20 5-8h12l-7 8H7m10 0-5-8-1-3m18 11-4-10h-3" />
         </g>
         <path
-          className="origin-top-left animate-hero-step [transform-box:fill-box]"
+          className="origin-top-left animate-hero-step transform-fill"
           d="m13 9 5 4-3 5"
           stroke="#204b37"
           strokeWidth="2.6"
@@ -123,7 +123,7 @@ function Student({ companion = false }: { companion?: boolean }) {
       <g
         stroke="#184537"
         strokeWidth="2.2"
-        className="[&_path]:origin-top [&_path]:animate-hero-step [&_path]:[transform-box:fill-box]"
+        className="[&_path]:origin-top [&_path]:animate-hero-step [&_path]:transform-fill"
       >
         <path d="M8 14v8" style={{ animationDelay }} />
         <path
@@ -140,7 +140,7 @@ function Student({ companion = false }: { companion?: boolean }) {
         style={{ animationDelay }}
         stroke="#8c502f"
         strokeWidth="1.7"
-        className="origin-top animate-hero-step [transform-box:fill-box]"
+        className="origin-top animate-hero-step transform-fill"
       />
     </svg>
   )

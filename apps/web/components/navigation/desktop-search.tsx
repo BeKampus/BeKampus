@@ -150,7 +150,7 @@ function SearchFields({
                 className={cn(
                   "mx-2 flex h-12 shrink-0 items-center justify-center overflow-hidden rounded-full bg-brand font-bold text-white hover:bg-brand-strong motion-safe:transition-[width,background-color] motion-safe:duration-200",
                   active
-                    ? "w-[92px] gap-1 bg-brand-strong lg:w-[104px] lg:gap-2"
+                    ? "w-23 gap-1 bg-brand-strong lg:w-26 lg:gap-2"
                     : "w-12"
                 )}
               >
@@ -196,7 +196,7 @@ function DesktopPanel({
           ? "left-1/4 w-1/2"
           : active === "place"
             ? "left-3/4 w-1/2"
-            : "left-1/2 w-[40rem]",
+            : "left-1/2 w-160",
         // Hold the horizontal position and width until the panel has faded out.
         !active &&
           "pointer-events-none opacity-0 motion-safe:delay-[100ms,100ms,0ms,0ms] motion-safe:duration-100"
@@ -207,8 +207,8 @@ function DesktopPanel({
         className={cn(
           "relative left-1/2 -translate-x-1/2",
           active === "query" || active === "place"
-            ? "w-[min(25rem,50vw-2rem)] lg:w-[26.5rem] xl:w-[28rem]"
-            : "w-[40rem]"
+            ? "w-[min(25rem,50vw-2rem)] lg:w-106 xl:w-md"
+            : "w-160"
         )}
       >
         <SearchPanel id={id} form={form} onPick={onPick} />
@@ -243,8 +243,8 @@ export function DesktopSearch({
       className={cn(
         "absolute top-4 left-1/2 z-10 -translate-x-1/2 motion-safe:transition-[width,height,translate,margin] motion-safe:duration-300 motion-safe:ease-out",
         expanded
-          ? "h-[68px] w-[min(50rem,100vw-4rem)] translate-y-[72px] lg:w-[53rem] xl:w-[56rem]"
-          : "h-12 w-[24rem] lg:w-[25.5rem] xl:w-[27rem]"
+          ? "h-17 w-[min(50rem,100vw-4rem)] translate-y-18 lg:w-212 xl:w-4xl"
+          : "h-12 w-[24rem] lg:w-102 xl:w-108"
       )}
     >
       <div
