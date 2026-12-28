@@ -68,7 +68,7 @@ export function TextField({
 }) {
   const info = form.fields[field]
   return (
-    <div className="flex h-14 min-w-0 items-center gap-2 rounded-xl border border-foreground/50 px-4 focus-within:ring-2 focus-within:ring-foreground md:h-auto md:rounded-none md:border-none md:p-0 md:focus-within:ring-0">
+    <div className="flex h-14 min-w-0 items-center gap-2 rounded-xl border border-foreground/50 px-4 focus-within:ring-1 focus-within:ring-foreground md:h-auto md:rounded-none md:border-none md:p-0 md:focus-within:ring-0">
       {onBack ? (
         <button
           type="button"
