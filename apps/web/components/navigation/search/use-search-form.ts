@@ -13,7 +13,7 @@ import {
 import { getFields } from "./search-fields"
 import { useSuggestionPreload, useSuggestions } from "./use-suggestions"
 
-type Draft = Criteria & { pickedPlace?: string; clearedTopic?: string }
+type Draft = Criteria & { clearedTopic?: string }
 
 function initialDrafts(
   search?: Search,
@@ -35,13 +35,27 @@ export function useSearchForm(
   sharedPlace = false
 ) {
   const router = useRouter()
-  const [pendingMode, setPendingMode] = useState<Scope>()
+  const [pendingMode, changeMode] = useState<Scope>()
   const [drafts, setDrafts] = useState(() => initialDrafts(search, sharedPlace))
-  const [panel, setPanel] = useState<Field | null>(null)
+  const [panel, changePanel] = useState<Field | null>(null)
+  // Typing previews suggestions. Only a pick or an explicit search commits text.
+  const [input, setInput] = useState<string>()
+  const setPanel = useCallback((field: Field | null) => {
+    setInput(undefined)
+    changePanel(field)
+  }, [])
+  const setPendingMode = useCallback((mode?: Scope) => {
+    setInput(undefined)
+    changeMode(mode)
+  }, [])
   // "All" is a feed tab. A search always targets events or communities.
   const currentScope = current === "all" ? "events" : current
   const scope = pendingMode ?? currentScope
-  const { pickedPlace, clearedTopic, ...draft } = drafts[scope]
+  const { clearedTopic, ...selection } = drafts[scope]
+  const draft =
+    input !== undefined && (panel === "query" || panel === "place")
+      ? { ...selection, [panel]: input }
+      : selection
   useSuggestionPreload(scope, panel !== null)
   const fields = getFields(scope, draft)
   const active =
@@ -50,19 +64,14 @@ export function useSearchForm(
   const restore = useCallback(() => {
     setPendingMode(undefined)
     if (search) setDrafts(initialDrafts(search, sharedPlace))
-  }, [search, sharedPlace])
+  }, [search, sharedPlace, setPendingMode])
 
-  // Keep an edited place verifiable when the user moves to a different field.
+  // A typed place must match a suggestion before submitting.
   const place = draft.place?.trim()
-  const confirmed =
-    pickedPlace === place ||
-    (place === search?.place && (sharedPlace || scope === search?.mode))
   const places = useSuggestions(
     scope,
     "place",
-    active === "place" || (active && place && !confirmed)
-      ? (place ?? "")
-      : undefined
+    active === "place" ? (place ?? "") : undefined
   )
 
   function update(changes: Draft) {
@@ -70,29 +79,24 @@ export function useSearchForm(
   }
 
   function pick(field: TextFieldId, name: string) {
-    if (field === "place") update({ place: name, pickedPlace: name })
-    else update({ query: name })
+    setInput(undefined)
+    update({ [field]: name })
   }
 
   function clear(field?: Field) {
+    setInput(undefined)
     if (!field)
       setDrafts((prev) => ({
         ...prev,
         [scope]: { clearedTopic: search?.topic },
       }))
     else if (field === "dates") update({ from: undefined, to: undefined })
-    else if (field === "place")
-      update({ place: undefined, pickedPlace: undefined })
     else update({ [field]: undefined })
   }
 
   async function submit() {
     let selected = place
-    if (place && !confirmed) {
-      if (!active) {
-        setPanel("place")
-        return false
-      }
+    if (place && active === "place" && input !== undefined) {
       // Enter can arrive before the debounced request. A canceled request
       // means the user has since edited the field or closed the form.
       const items = await places.getItems()
@@ -100,10 +104,7 @@ export function useSearchForm(
       selected = items.find(
         (item) => normalize(item.name) === normalize(place)
       )?.name
-      if (!selected) {
-        setPanel("place")
-        return false
-      }
+      if (!selected) return false
     }
     router.push(
       searchPath({
@@ -114,7 +115,7 @@ export function useSearchForm(
         place: selected,
       })
     )
-    window.scrollTo(0, 0)
+    window.scrollTo({ top: 0, behavior: "instant" })
     setPanel(null)
     return true
   }
@@ -122,6 +123,7 @@ export function useSearchForm(
   return {
     scope,
     setPendingMode,
+    setInput,
     current,
     draft,
     places,

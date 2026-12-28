@@ -1,6 +1,6 @@
 import { Suspense } from "react"
 import Image from "next/image"
-import Link from "next/link"
+import { FeedLink } from "@/components/feed/feed-link"
 import { ArrowUpRight } from "lucide-react"
 import { feedTopics } from "@/lib/feed"
 import { searchPath, type Mode, type Topic } from "@/lib/public-search"
@@ -109,12 +109,11 @@ function TopicCards({ topics, mode }: { topics: Topic[]; mode: Mode }) {
         const topic = topicsBySlug.get(slug)
         return (
           <li key={slug} className="grid min-w-0">
-            <Link
+            <FeedLink
               href={searchPath({
                 mode: mode === "communities" ? "communities" : "events",
                 topic: slug,
               })}
-              prefetch={false}
               className="group relative isolate flex aspect-3/2 w-full min-w-0 flex-col items-start justify-between overflow-hidden rounded-2xl bg-[#def3e9] p-3 text-base font-black tracking-tight wrap-anywhere text-[#10291e] sm:rounded-3xl sm:p-5 sm:text-xl xl:text-2xl"
             >
               {topic && (
@@ -136,7 +135,7 @@ function TopicCards({ topics, mode }: { topics: Topic[]; mode: Mode }) {
                 {mode === "events" ? (topic?.plan ?? name) : name}
               </span>
               <ArrowUpRight aria-hidden className="size-5 sm:size-7" />
-            </Link>
+            </FeedLink>
           </li>
         )
       })}

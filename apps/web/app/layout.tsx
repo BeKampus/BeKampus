@@ -34,6 +34,7 @@ export default function RootLayout({
   return (
     <html
       lang="es"
+      data-scroll-behavior="smooth"
       className={cn(
         "antialiased scheme-light has-[dialog[data-navigation-drawer][open]]:overflow-hidden has-[dialog[data-navigation-drawer][open]]:overscroll-none",
         fontMono.variable,

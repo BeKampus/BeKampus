@@ -1,4 +1,4 @@
-import Link from "next/link"
+import { FeedLink } from "@/components/feed/feed-link"
 import { ArrowRight } from "lucide-react"
 import { feedPaths } from "@/lib/public-search"
 import { CampusSticker } from "../campus-sticker"
@@ -77,12 +77,17 @@ export function FeedGuide() {
           </li>
         ))}
       </ol>
-      <Link
+      <FeedLink
         href={feedPaths.events}
-        className="inline-flex min-h-11 items-center gap-3 rounded-full bg-[#dfef9b] px-5 font-black transition-colors hover:bg-[#d1e881]"
+        className="group inline-flex min-h-12 items-center gap-2 rounded-full bg-[#e7f4c8] px-6 font-bold hover:bg-[#daefa6] motion-safe:transition-[background-color,scale] motion-safe:duration-200 motion-safe:active:scale-95"
       >
-        Explorar eventos <ArrowRight size={18} aria-hidden />
-      </Link>
+        Explorar eventos{" "}
+        <ArrowRight
+          size={18}
+          aria-hidden
+          className="motion-safe:transition-transform motion-safe:group-hover:translate-x-1"
+        />
+      </FeedLink>
     </section>
   )
 }

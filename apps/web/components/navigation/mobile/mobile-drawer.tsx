@@ -174,6 +174,7 @@ export function MobileDrawer({
                       writing
                         ? () => {
                             drawer.current?.querySelector("input")?.blur()
+                            form.setInput(undefined)
                             setEditing(false)
                           }
                         : undefined
@@ -186,6 +187,7 @@ export function MobileDrawer({
                 )}
               </div>
               <SearchPanel
+                key={writing ? "expanded" : "preview"}
                 form={form}
                 id={panelId}
                 mobile

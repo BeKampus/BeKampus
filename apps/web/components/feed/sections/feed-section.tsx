@@ -1,5 +1,5 @@
 import type { ReactNode } from "react"
-import Link from "next/link"
+import { FeedLink } from "@/components/feed/feed-link"
 import { ArrowUpRight } from "lucide-react"
 import { cardRow } from "./catalog/card-row"
 import { cn } from "@workspace/ui/lib/utils"
@@ -44,9 +44,8 @@ export function FeedSection({
           {title}
         </h2>
         {href && (
-          <Link
+          <FeedLink
             href={href}
-            prefetch={false}
             aria-label={`Ver todo · ${title}`}
             className="group flex min-h-11 shrink-0 items-center gap-1.5 rounded-lg text-sm font-bold text-brand-strong underline-offset-4 hover:underline"
           >
@@ -56,7 +55,7 @@ export function FeedSection({
               size={18}
               className="box-content rounded-full bg-emerald-50 p-2 group-hover:bg-emerald-100"
             />
-          </Link>
+          </FeedLink>
         )}
       </div>
       {children}

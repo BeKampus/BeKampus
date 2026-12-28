@@ -117,13 +117,7 @@ function SearchFields({
             )}
           >
             {selected && text ? (
-              <label
-                className="flex h-full min-w-0 flex-1 cursor-text flex-col justify-center pr-2 pl-5 lg:pl-8"
-                onClick={(event) => {
-                  event.preventDefault()
-                  setPanel(null)
-                }}
-              >
+              <label className="flex h-full min-w-0 flex-1 cursor-text flex-col justify-center pr-2 pl-5 lg:pl-8">
                 <span className="text-xs font-bold">{label}</span>
                 <TextField field={id} form={form} panelId={panelId} />
               </label>

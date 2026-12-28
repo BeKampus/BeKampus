@@ -1,5 +1,5 @@
-import Link from "next/link"
-import { useEffect, useRef } from "react"
+import Link, { useLinkStatus } from "next/link"
+import { useEffect, useLayoutEffect, useRef } from "react"
 import type { AnimationItem, LottiePlayer } from "lottie-web"
 import { cn } from "@workspace/ui/lib/utils"
 import { feedPaths, modes, type Mode, type Scope } from "@/lib/public-search"
@@ -68,12 +68,59 @@ export function ModeIcon({
   )
 }
 
+function PendingTab() {
+  const { pending } = useLinkStatus()
+  return pending ? (
+    <span
+      role="status"
+      className="absolute -inset-x-2 inset-y-0 rounded-xl bg-brand/10 motion-safe:animate-pulse"
+    >
+      <span className="sr-only">Cargando…</span>
+    </span>
+  ) : null
+}
+
 type ModeTabsProps = {
   mode: Mode
   onChange?: (mode: Scope) => void
+  onSlideEnd?: () => void
 }
 
-export function ModeTabs({ mode, onChange }: ModeTabsProps) {
+export function ModeTabs({ mode, onChange, onSlideEnd }: ModeTabsProps) {
+  const underline = useRef<HTMLSpanElement>(null)
+  const previous = useRef<HTMLElement | null>(null)
+
+  useLayoutEffect(() => {
+    const line = underline.current
+    const tab = line?.parentElement
+    const from = previous.current
+    if (!line || !tab) return
+    previous.current = tab
+    if (!from || from === tab) return
+
+    // Anchor the line to its destination so it follows resizing without JS.
+    if (
+      !from.offsetWidth ||
+      matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      onSlideEnd?.()
+      return
+    }
+    const start = from.getBoundingClientRect()
+    const end = tab.getBoundingClientRect()
+    const slide = line.animate(
+      [
+        {
+          transform: `translateX(${start.left - end.left}px) scaleX(${start.width / end.width})`,
+        },
+        { transform: "none" },
+      ],
+      { duration: 320, easing: "cubic-bezier(.25,.65,.3,1)" }
+    )
+    if (onSlideEnd) slide.onfinish = onSlideEnd
+    return () => slide.cancel()
+  }, [mode, onSlideEnd])
+
   const links = !onChange
   return (
     <div
@@ -89,11 +136,8 @@ export function ModeTabs({ mode, onChange }: ModeTabsProps) {
       {(Object.keys(modes) as Mode[]).map((key) => {
         const selected = mode === key
         const className = cn(
-          "group relative flex shrink-0 items-center rounded-lg text-[13px] transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-brand-strong md:gap-1.5 md:pr-2 md:pb-1 md:text-base md:font-bold lg:pr-3",
-          "after:absolute after:inset-x-0 after:bottom-0 after:h-0.75 after:rounded-full after:bg-foreground motion-safe:after:transition-transform motion-safe:after:duration-200",
-          selected
-            ? "font-bold text-foreground"
-            : "text-muted-foreground after:scale-x-0",
+          "group relative flex shrink-0 items-center rounded-lg text-[13px] transition-colors before:absolute before:-inset-x-2 before:inset-y-0 before:rounded-xl before:bg-foreground/10 before:opacity-0 hover:text-foreground focus-visible:outline-2 focus-visible:outline-brand-strong active:before:opacity-100 active:before:duration-0 motion-safe:before:transition-opacity motion-safe:before:duration-300 md:gap-1.5 md:pr-2 md:pb-1 md:text-base md:font-bold lg:pr-3",
+          selected ? "font-bold text-foreground" : "text-muted-foreground",
           links
             ? "max-md:flex-col max-md:pb-2 max-md:text-sm max-[23rem]:text-xs"
             : "max-md:pb-2 max-md:portrait:flex-col max-md:landscape:gap-1"
@@ -111,17 +155,26 @@ export function ModeTabs({ mode, onChange }: ModeTabsProps) {
               )}
             />
             {modes[key]}
+            {selected && (
+              <span
+                ref={underline}
+                aria-hidden
+                className="pointer-events-none absolute inset-x-0 bottom-0 h-0.75 origin-left rounded-full bg-foreground"
+              />
+            )}
           </>
         )
         if (links)
           return (
             <Link
               key={key}
+              data-feed-tab=""
               href={feedPaths[key]}
               aria-current={selected ? "page" : undefined}
               className={className}
             >
               {content}
+              <PendingTab />
             </Link>
           )
         if (key === "all") return null

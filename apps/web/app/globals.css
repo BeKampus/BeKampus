@@ -1,6 +1,12 @@
 @import "@workspace/ui/globals.css";
 @source "../{app,components,lib}/**/*.{ts,tsx}";
 
+@media (prefers-reduced-motion: no-preference) {
+  html:has(#discover) {
+    scroll-behavior: smooth;
+  }
+}
+
 @theme inline {
   --color-brand: var(--color-green-600);
   --color-brand-strong: var(--color-green-700);
@@ -23,7 +29,7 @@
 }
 
 @theme {
-  --animate-hero-enter: hero-enter 420ms ease-out both;
+  --animate-hero-enter: hero-enter 220ms ease-out;
   --animate-hero-caption: hero-caption 12s infinite both;
   --animate-hero-cross: hero-cross 7s linear -1s infinite;
   --animate-hero-walk: hero-cross 13s linear -4s infinite reverse;
@@ -36,7 +42,7 @@
 
   @keyframes hero-enter {
     from {
-      transform: translateY(14px);
+      opacity: 0.55;
     }
   }
   @keyframes hero-caption {

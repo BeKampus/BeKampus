@@ -1,4 +1,4 @@
-import Link from "next/link"
+import { FeedLink } from "@/components/feed/feed-link"
 import {
   CalendarDays,
   CalendarRange,
@@ -65,14 +65,13 @@ export function DiscoveryLinks({ mode, today }: { mode: Mode; today: string }) {
       <ul className="flex flex-wrap gap-2">
         {links.map(({ label, search, Icon }) => (
           <li key={label}>
-            <Link
+            <FeedLink
               href={searchPath(search)}
-              prefetch={false}
               className="flex min-h-11 items-center gap-1.5 rounded-full border border-emerald-900/15 bg-emerald-50 px-3 text-sm font-bold text-[#203d28] transition-colors hover:bg-emerald-100 sm:px-3.5"
             >
               <Icon aria-hidden size={16} />
               {label}
-            </Link>
+            </FeedLink>
           </li>
         ))}
       </ul>

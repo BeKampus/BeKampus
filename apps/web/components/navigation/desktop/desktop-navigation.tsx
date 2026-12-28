@@ -53,6 +53,7 @@ export function DesktopNavigation({
   const [editing, setEditing] = useState(false)
   const { active, setPanel, results, restore } = form
   const nav = useRef<HTMLElement>(null)
+  const finishTabChange = useCallback(() => setEditing(false), [])
   const collapse = useCallback(() => {
     setPanel(null)
     restore()
@@ -130,8 +131,15 @@ export function DesktopNavigation({
             !event.ctrlKey &&
             !event.shiftKey
           ) {
-            setEditing(false)
-            window.scrollTo(0, 0)
+            // Changing tabs navigates immediately. Keep the bar open for the underline.
+            if (
+              !(event.target as Element).closest(
+                "a[data-feed-tab]:not([aria-current])"
+              )
+            ) {
+              setEditing(false)
+            }
+            window.scrollTo({ top: 0, behavior: "instant" })
           }
           if (active && !bar.current?.contains(event.target as Node))
             setPanel(null)
@@ -165,7 +173,10 @@ export function DesktopNavigation({
             {results ? (
               <ModeTabs mode={form.scope} onChange={form.setPendingMode} />
             ) : (
-              <ModeTabs mode={form.current} />
+              <ModeTabs
+                mode={form.current}
+                onSlideEnd={editing && !active ? finishTabChange : undefined}
+              />
             )}
           </div>
           <div className="col-start-3 flex gap-3 justify-self-end [&_button]:grid [&_button]:size-10 [&_button]:place-items-center [&_button]:rounded-full [&_button]:bg-muted [&_button]:transition-colors [&_button:hover]:bg-track">

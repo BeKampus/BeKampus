@@ -65,7 +65,7 @@ export function Hero({ mode }: { mode: Mode }) {
         </picture>
         <CampusMotion />
       </div>
-      <div className="flex flex-col items-center px-4 pt-9 pb-[54%] group-data-motion-ready/hero:animate-hero-enter sm:pt-12 sm:pb-[19%] md:pt-[clamp(7rem,9vw,11rem)]">
+      <div className="flex flex-col items-center px-4 pt-9 pb-[54%] motion-safe:animate-hero-enter sm:pt-12 sm:pb-[19%] md:pt-[clamp(7rem,9vw,11rem)]">
         <h1 className="text-[clamp(1.875rem,9.6vw,3.5rem)] leading-[1.02] font-black tracking-[-0.045em] sm:text-[clamp(2.75rem,5.3vw,6.25rem)]">
           {title[0]} <span className="block">{title[1]}</span>
         </h1>
@@ -96,12 +96,14 @@ export function Hero({ mode }: { mode: Mode }) {
         </p>
         <a
           href="#discover"
-          className="mt-5 inline-flex min-h-12 items-center gap-3 rounded-full bg-[#063e30] py-2 pr-2 pl-5 font-black text-white shadow-[0_3px_0_#032c23] transition-colors hover:bg-[#12543e] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#062f23] motion-safe:transition-[background-color,transform,box-shadow] motion-safe:active:translate-y-0.75 motion-safe:active:shadow-none md:mt-6 xl:text-lg"
+          className="group/action mt-5 inline-flex min-h-12 items-center gap-2 rounded-full bg-[#063e30] px-6 font-bold text-white shadow-sm hover:bg-[#12543e] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#062f23] motion-safe:transition-[background-color,scale,box-shadow] motion-safe:duration-200 motion-safe:hover:shadow-md motion-safe:active:scale-95 md:mt-6"
         >
           {action}
-          <span className="grid size-8 place-items-center rounded-full bg-[#ffda75] text-[#063e30]">
-            <ArrowDown aria-hidden size={18} strokeWidth={2.5} />
-          </span>
+          <ArrowDown
+            aria-hidden
+            size={18}
+            className="text-[#ffda75] motion-safe:transition-transform motion-safe:group-hover/action:translate-y-0.5"
+          />
         </a>
       </div>
     </HeroMotion>

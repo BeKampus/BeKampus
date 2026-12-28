@@ -91,7 +91,7 @@ export function TextField({
         placeholder={info.hint}
         aria-controls={panelId}
         value={info.value ?? ""}
-        onChange={(event) => form.update({ [field]: event.target.value })}
+        onChange={(event) => form.setInput(event.target.value)}
         onFocus={onEdit}
         onKeyDown={(event) => {
           if (event.key === "ArrowDown") {
@@ -168,7 +168,12 @@ export function SearchPanel({
   const { active, places, draft, update, scope } = form
   if (!active) return null
   return (
-    <PanelViewport key={active} id={id} field={active} mobile={mobile}>
+    <PanelViewport
+      key={`${scope}-${active}`}
+      id={id}
+      field={active}
+      mobile={mobile}
+    >
       {active === "dates" ? (
         <Suspense
           fallback={
