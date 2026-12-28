@@ -55,7 +55,7 @@ export function FeedFooter() {
               <h2 className="mb-1 font-black text-[#ddecad]">BeKampus</h2>
               <ul className="text-sm text-[#e1ead8] [&_a]:inline-flex [&_a]:min-h-11 [&_a]:items-center [&_a]:gap-1.5">
                 <li>
-                  <a href="#about">Cómo funciona</a>
+                  <Link href="/#about">Cómo funciona</Link>
                 </li>
                 <li>
                   <a href="https://bogota.unal.edu.co/">

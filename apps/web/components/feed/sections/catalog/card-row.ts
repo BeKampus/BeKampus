@@ -1,0 +1,2 @@
+export const cardRow =
+  "grid min-w-0 grid-flow-col gap-4 sm:auto-cols-[calc((100%-1rem)/2)] lg:auto-cols-[calc((100%-3.75rem)/4)] lg:gap-5 snap-x snap-mandatory overflow-x-auto [scrollbar-width:none] *:snap-start focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand-strong motion-safe:scroll-smooth max-sm:-mx-5 max-sm:scroll-px-5 max-sm:auto-cols-[min(78vw,20rem)] max-sm:px-5 [&::-webkit-scrollbar]:hidden"

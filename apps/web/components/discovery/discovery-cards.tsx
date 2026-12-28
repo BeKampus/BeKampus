@@ -35,7 +35,7 @@ const day = new Intl.DateTimeFormat("es-CO", {
 })
 const time = new Intl.DateTimeFormat("es-CO", { timeStyle: "short", timeZone })
 
-function Cover({ src, label }: { src: string | null; label?: string }) {
+export function Cover({ src, label }: { src: string | null; label?: string }) {
   return (
     <div className="relative aspect-8/5 overflow-hidden rounded-3xl bg-muted">
       <Thumbnail src={src} />

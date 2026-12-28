@@ -1,6 +1,7 @@
 import type { ReactNode } from "react"
 import Link from "next/link"
 import { ArrowUpRight } from "lucide-react"
+import { cardRow } from "./catalog/card-row"
 import { cn } from "@workspace/ui/lib/utils"
 import {
   Empty,
@@ -17,54 +18,49 @@ export function FeedSection({
   id,
   title,
   href,
+  compact = false,
   children,
 }: {
   id: string
   title: string
   href?: string
+  compact?: boolean
   children: ReactNode
 }) {
-  const heading = (
-    <h2 id={id} className={sectionTitle}>
-      {title}
-    </h2>
-  )
   return (
     <section
       aria-labelledby={id}
       className="flex min-w-0 flex-col gap-4 md:gap-5"
     >
-      {href ? (
-        <Link
-          href={href}
-          prefetch={false}
-          className="group flex min-h-11 items-center justify-between gap-3 rounded-lg hover:text-[#305532]"
+      <div className="flex items-center justify-between gap-3">
+        <h2
+          id={id}
+          className={cn(
+            sectionTitle,
+            "scroll-mt-44 md:scroll-mt-28",
+            compact && "text-xl md:text-2xl xl:text-3xl"
+          )}
         >
-          {heading}
-          <span className="flex shrink-0 items-center gap-1.5 font-bold text-brand-strong">
-            <span className="text-sm underline-offset-4 group-hover:underline">
-              Ver todo
-            </span>
+          {title}
+        </h2>
+        {href && (
+          <Link
+            href={href}
+            prefetch={false}
+            aria-label={`Ver todo · ${title}`}
+            className="group flex min-h-11 shrink-0 items-center gap-1.5 rounded-lg text-sm font-bold text-brand-strong underline-offset-4 hover:underline"
+          >
+            Ver todo
             <ArrowUpRight
               aria-hidden
               size={18}
               className="box-content rounded-full bg-emerald-50 p-2 group-hover:bg-emerald-100"
             />
-          </span>
-        </Link>
-      ) : (
-        heading
-      )}
+          </Link>
+        )}
+      </div>
       {children}
     </section>
-  )
-}
-
-export function cardRow(scroll: boolean) {
-  return cn(
-    "grid min-w-0 gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:gap-5",
-    scroll &&
-      "[scrollbar-width:none] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand-strong max-sm:-mx-5 max-sm:snap-x max-sm:snap-mandatory max-sm:scroll-px-5 max-sm:auto-cols-[min(78vw,20rem)] max-sm:grid-flow-col max-sm:overflow-x-auto max-sm:px-5 max-sm:*:snap-start [&::-webkit-scrollbar]:hidden"
   )
 }
 
@@ -78,9 +74,7 @@ export function FeedLoading({
   return (
     <div
       role="status"
-      className={
-        topics ? "grid grid-cols-2 gap-3 lg:grid-cols-4" : cardRow(true)
-      }
+      className={topics ? "grid grid-cols-2 gap-3 lg:grid-cols-4" : cardRow}
     >
       <span className="sr-only">Cargando {title.toLowerCase()}…</span>
       {Array.from({ length: 4 }, (_, index) =>
@@ -104,9 +98,11 @@ export function FeedLoading({
 export function FeedNotice({
   error,
   message,
+  action,
 }: {
   error: boolean
   message: string
+  action?: ReactNode
 }) {
   return (
     <Empty className="border px-5 py-7">
@@ -114,6 +110,7 @@ export function FeedNotice({
         <EmptyTitle role="status">
           {error ? "No pudimos cargar esta sección." : message}
         </EmptyTitle>
+        {!error && action}
         {error && (
           <EmptyDescription>
             <form method="get">
