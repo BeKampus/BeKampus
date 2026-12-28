@@ -1,6 +1,7 @@
 import { lazy, Suspense, type ReactNode } from "react"
 import { ScrollArea } from "@base-ui/react/scroll-area"
 import {
+  ArrowLeft,
   BookOpen,
   Check,
   GraduationCap,
@@ -55,18 +56,31 @@ export function ClearField({
 export function TextField({
   form,
   field,
+  onBack,
   onEdit,
   panelId,
 }: {
   form: SearchForm
   field: TextFieldId
+  onBack?: () => void
   onEdit?: () => void
   panelId: string
 }) {
   const info = form.fields[field]
   return (
     <div className="flex h-14 min-w-0 items-center gap-2 rounded-xl border border-foreground/50 px-4 focus-within:ring-2 focus-within:ring-foreground md:h-auto md:rounded-none md:border-none md:p-0 md:focus-within:ring-0">
-      <Search aria-hidden className="size-5 shrink-0 md:hidden" />
+      {onBack ? (
+        <button
+          type="button"
+          aria-label="Mostrar los tres campos"
+          onClick={onBack}
+          className="-ml-3 grid size-11 shrink-0 place-items-center rounded-full"
+        >
+          <ArrowLeft size={20} aria-hidden />
+        </button>
+      ) : (
+        <Search aria-hidden className="size-5 shrink-0 md:hidden" />
+      )}
       <input
         type="text"
         name={field}
@@ -127,6 +141,9 @@ function PanelViewport({
         mobile && field === "dates"
           ? "flex flex-1 flex-col overflow-hidden"
           : "overflow-y-auto",
+        mobile &&
+          (field === "query" || field === "place") &&
+          "flex-auto touch-pan-y overscroll-y-none group-data-[writing=true]/drawer:[&>div]:pb-[max(5rem,env(safe-area-inset-bottom),100lvh-100svh+1rem,var(--suggestion-tail,0px)+1rem)]",
         mobile && "[scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       )}
     >

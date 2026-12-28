@@ -83,6 +83,7 @@ export function MobileNavigation({
   useEffect(() => {
     let last = window.scrollY
     function trackScroll() {
+      if (drawer.current?.open) return
       const y = Math.max(0, window.scrollY)
       setScrolled(y > 0)
       if (y > 0 && Math.abs(y - last) < 5) return
@@ -124,15 +125,7 @@ export function MobileNavigation({
           hidden && "translate-y-[calc(100%+2rem+env(safe-area-inset-bottom))]"
         )}
       >
-        {!form.results && (
-          <>
-            <Notch inverted />
-            <span
-              aria-hidden
-              className="pointer-events-none absolute bottom-0 left-1/2 h-[calc(1rem+env(safe-area-inset-bottom))] w-screen -translate-x-1/2 bg-background"
-            />
-          </>
-        )}
+        {!form.results && <Notch inverted />}
         <Link
           href={feedPaths.all}
           className="flex h-11 flex-1 items-center justify-center gap-2 rounded-full bg-brand-strong text-white transition-colors hover:bg-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-strong"
@@ -149,6 +142,13 @@ export function MobileNavigation({
           Ingresar
         </button>
       </div>
+      {/* Safari samples a full-width fixed background at the bottom edge. */}
+      {!form.results && !hidden && (
+        <div
+          aria-hidden
+          className="fixed inset-x-0 bottom-0 h-[calc(1rem+env(safe-area-inset-bottom))] bg-background"
+        />
+      )}
       <dialog
         ref={drawer}
         data-navigation-drawer
@@ -157,7 +157,7 @@ export function MobileNavigation({
           form.setPanel(null)
           form.restore()
         }}
-        className="fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none overflow-hidden overscroll-contain bg-muted/85 text-foreground backdrop-blur-2xl backdrop:bg-black/10 motion-safe:open:animate-in motion-safe:open:duration-200 motion-safe:open:fade-in motion-safe:open:slide-in-from-bottom-4"
+        className="fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none overflow-clip overscroll-none bg-muted text-foreground backdrop:bg-muted has-[form[data-writing=true]]:h-lvh has-[form[data-writing=true]]:bg-background motion-safe:open:animate-in motion-safe:open:duration-200 motion-safe:open:fade-in motion-safe:open:slide-in-from-bottom-4"
       >
         {form.active && (
           <MobileDrawer form={form} close={() => drawer.current?.close()} />

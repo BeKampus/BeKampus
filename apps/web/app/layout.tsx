@@ -1,8 +1,13 @@
-import type { Metadata } from "next"
+import type { Metadata, Viewport } from "next"
 import { Geist_Mono, Lato } from "next/font/google"
 
 import "./globals.css"
 import { cn } from "@workspace/ui/lib/utils"
+
+export const viewport: Viewport = {
+  viewportFit: "cover",
+  themeColor: "#ffffff",
+}
 
 export const metadata: Metadata = {
   title: "BeKampus",
@@ -30,7 +35,7 @@ export default function RootLayout({
     <html
       lang="es"
       className={cn(
-        "antialiased scheme-light",
+        "antialiased scheme-light has-[dialog[data-navigation-drawer][open]]:overflow-hidden has-[dialog[data-navigation-drawer][open]]:overscroll-none",
         fontMono.variable,
         "font-sans",
         lato.variable
