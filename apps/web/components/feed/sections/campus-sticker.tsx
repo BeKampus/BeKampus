@@ -1,8 +1,12 @@
+"use client"
+
+import { useEffect, useRef } from "react"
 import { cn } from "@workspace/ui/lib/utils"
 
-const campus = "bg-[url('/feed/campus-stickers.webp')] bg-size-[300%_200%]"
+const campus =
+  "[--sticker-image:url('/feed/campus-stickers.webp')] bg-size-[300%_200%]"
 const discovery =
-  "bg-[url('/feed/discovery-stickers.webp')] bg-size-[400%_200%]"
+  "[--sticker-image:url('/feed/discovery-stickers.webp')] bg-size-[400%_200%]"
 
 const stickers = {
   friends: [campus, "bg-top-left"],
@@ -24,6 +28,8 @@ const stickers = {
   meet: [discovery, "bg-bottom-right"],
 }
 
+let stickerObserver: IntersectionObserver | undefined
+
 export function CampusSticker({
   name,
   className,
@@ -31,6 +37,31 @@ export function CampusSticker({
   name: keyof typeof stickers
   className: string
 }) {
+  const picture = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    const element = picture.current
+    if (!element || element.hasAttribute("data-ready")) return
+
+    if (!("IntersectionObserver" in window)) {
+      element.setAttribute("data-ready", "")
+      return
+    }
+
+    const observer = (stickerObserver ??= new IntersectionObserver(
+      (entries, observer) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue
+          entry.target.setAttribute("data-ready", "")
+          observer.unobserve(entry.target)
+        }
+      },
+      { rootMargin: "240px 0px" }
+    ))
+    observer.observe(element)
+    return () => observer.unobserve(element)
+  }, [])
+
   return (
     <div
       aria-hidden
@@ -39,7 +70,13 @@ export function CampusSticker({
         className
       )}
     >
-      <div className={cn("aspect-square bg-no-repeat", stickers[name])} />
+      <div
+        ref={picture}
+        className={cn(
+          "aspect-square bg-no-repeat data-ready:[background-image:var(--sticker-image)] [@media(scripting:none)]:[background-image:var(--sticker-image)]",
+          stickers[name]
+        )}
+      />
     </div>
   )
 }
