@@ -31,10 +31,11 @@ registerHooks({
   },
 })
 
-const { getFields } = await import("../components/navigation/search-fields.ts")
+const { getFields } =
+  await import("../components/navigation/search/search-fields.ts")
 const { GET } = await import("../app/search/suggestions/route.ts")
 const { initialSuggestions } =
-  await import("../components/navigation/use-suggestions.ts")
+  await import("../components/navigation/search/use-suggestions.ts")
 const { getCategories, isCampusPlace } =
   await import("../lib/search-suggestions.ts")
 const { config } = await import("../proxy.ts")
@@ -81,7 +82,7 @@ test("empty fields reuse in-flight and fresh requests, but retry failures", asyn
   t.mock.method(Date, "now", () => now)
   let fail = false
   const fetch = t.mock.method(globalThis, "fetch", async (url, options) => {
-    assert.equal(options.credentials, "omit")
+    assert.equal(options.credentials, "same-origin")
     return Response.json([], { status: fail ? 503 : 200 })
   })
   const first = initialSuggestions("events", "query")
@@ -187,7 +188,7 @@ test("suggestions are public, bounded, cacheable and preserve topics and exact p
     assert.equal(url.origin, "http://127.0.0.1:54321")
     assert.equal(headers.has("cookie"), false)
     assert.equal(headers.get("apikey"), "fixture-public-key")
-    calls.push({ table, params })
+    calls.push({ table, params, revalidate: init?.next?.revalidate })
     if (fail)
       return Response.json({ message: "fixture unavailable" }, { status: 400 })
     if (table === "topics" && params.get("parent_id") === "is.null") {
@@ -214,11 +215,16 @@ test("suggestions are public, bounded, cacheable and preserve topics and exact p
     throw new Error("Unexpected fixture table")
   })
   const request = (params) =>
-    GET({ nextUrl: new URL("http://localhost/search/suggestions?" + params) })
+    GET({
+      nextUrl: new URL("http://localhost/search/suggestions?" + params),
+      headers: new Headers({ cookie: "preview=fixture; session=fixture" }),
+    })
 
   assert.deepEqual(await getCategories(), [
     { slug: "cultura", name: "Cultura" },
   ])
+  assert.equal(calls[0].revalidate, 60)
+  calls.length = 0
   const response = await request("mode=events&field=query&text=cultura")
   assert.equal(response.status, 200)
   assert.equal(response.headers.get("Cache-Control"), "private, max-age=60")
@@ -227,6 +233,7 @@ test("suggestions are public, bounded, cacheable and preserve topics and exact p
   assert.equal(names.length, 12)
   assert.equal(names[0].name, "Cultura")
   assert.ok(names.some(({ name }) => name === "Cultura digital"))
+  assert.ok(calls.every(({ revalidate }) => revalidate === undefined))
 
   calls.length = 0
   const places = await (
@@ -256,7 +263,11 @@ test("suggestions are public, bounded, cacheable and preserve topics and exact p
   assert.equal(await isCampusPlace("sede bogota"), true)
   assert.equal(await isCampusPlace("UNAL"), true)
   assert.equal(await isCampusPlace("Sala"), false)
-  assert.ok(calls.every(({ table }) => table === "campuses"))
+  assert.ok(
+    calls.every(
+      ({ table, revalidate }) => table === "campuses" && revalidate === 60
+    )
+  )
 
   const invalid = await request("mode=unknown&field=place")
   assert.equal(invalid.status, 400)
@@ -266,4 +277,20 @@ test("suggestions are public, bounded, cacheable and preserve topics and exact p
   const unavailable = await request("mode=events&field=query")
   assert.equal(unavailable.status, 503)
   assert.equal(unavailable.headers.get("Cache-Control"), "no-store")
+})
+
+test("feed dates follow Bogotá at UTC midnight and round trip through search", async () => {
+  const { bogotaDate, shiftDate } = await import("../lib/public-search.ts")
+  const today = bogotaDate(new Date("2027-01-01T04:59:59Z"))
+  assert.equal(today, "2026-12-31")
+  const tomorrow = shiftDate(today, 1)
+  assert.equal(tomorrow, "2027-01-01")
+  assert.equal(bogotaDate(new Date("2027-01-01T05:00:00Z")), tomorrow)
+  const search = { mode: "events", from: tomorrow, to: tomorrow }
+  const url = new URL(searchPath(search), "https://bekampus.example")
+  assert.deepEqual(parseSearch(Object.fromEntries(url.searchParams)), {
+    ...search,
+    query: undefined,
+    place: undefined,
+  })
 })

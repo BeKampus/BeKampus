@@ -1,10 +1,41 @@
 @import "@workspace/ui/globals.css";
 @source "../{app,components,lib}/**/*.{ts,tsx}";
 
+@media (prefers-reduced-motion: no-preference) {
+  html:has(.section-anchor) {
+    scroll-behavior: smooth;
+  }
+}
+
+/* Fragment targets are read-only. Interactive elements have their own focus styles. */
+@utility section-anchor {
+  @apply scroll-mt-44 outline-none md:scroll-mt-28;
+}
+
+@utility feed-frame {
+  @apply mx-auto w-[calc(100%-1.5rem)] max-w-480 rounded-3xl md:w-[calc(100%-2rem)] md:rounded-4xl;
+}
+
+@utility feed-container {
+  @apply mx-auto max-w-352 px-5 md:px-10 lg:px-16;
+}
+
+@utility feed-card-row {
+  @apply grid min-w-0 snap-x snap-mandatory auto-cols-[min(78vw,20rem)] grid-flow-col gap-4 overflow-x-auto [scrollbar-width:none] *:snap-start motion-safe:scroll-smooth [&::-webkit-scrollbar]:hidden;
+  @apply max-sm:-mx-5 max-sm:scroll-px-5 max-sm:px-5 sm:auto-cols-[calc((100%-1rem)/2)] lg:auto-cols-[calc((100%-3.75rem)/4)] lg:gap-5;
+}
+
+@utility feed-topic-grid {
+  @apply grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4 lg:gap-5;
+}
+
+@utility feed-topic-tile {
+  @apply aspect-3/2 w-full min-w-0;
+}
+
 @theme inline {
   --color-brand: var(--color-green-600);
   --color-brand-strong: var(--color-green-700);
-  --color-canvas: var(--canvas);
   --color-track: var(--track);
   --shadow-field: 0 3px 16px #0002;
   --shadow-panel: 0 4px 28px #0002;
@@ -18,11 +49,109 @@
 }
 
 :root {
-  --canvas: var(--color-gray-100);
   --track: oklch(0.935 0 0);
 }
 
-.dark {
-  --canvas: var(--color-neutral-950);
-  --track: var(--color-neutral-800);
+@theme {
+  --animate-hero-enter: hero-enter 220ms ease-out;
+  --animate-hero-caption: hero-caption 12s infinite both;
+  --animate-hero-cross: hero-cross 7s linear -1s infinite;
+  --animate-hero-walk: hero-cross 13s linear -4s infinite reverse;
+  --animate-hero-leaf: hero-leaf 6s ease-in -1s infinite;
+  --animate-hero-flight: hero-flight 9s linear -2s infinite;
+  --animate-hero-flap: hero-flap 650ms ease-in-out infinite alternate;
+  --animate-hero-sway: hero-sway 3s ease-in-out infinite alternate;
+  --animate-hero-step: hero-step 440ms ease-in-out infinite alternate;
+  --animate-hero-cloud: hero-cloud 12s ease-in-out infinite alternate;
+
+  @keyframes hero-enter {
+    from {
+      opacity: 0.55;
+    }
+  }
+  @keyframes hero-caption {
+    0%,
+    29%,
+    100% {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    33.33% {
+      opacity: 0;
+      transform: translateY(-0.25em);
+    }
+    33.34%,
+    96% {
+      opacity: 0;
+      transform: translateY(0.25em);
+    }
+  }
+  @keyframes hero-cross {
+    0% {
+      opacity: 0;
+      transform: translateX(0);
+    }
+    8%,
+    82% {
+      opacity: 1;
+    }
+    94%,
+    100% {
+      opacity: 0;
+      transform: translateX(92%);
+    }
+  }
+  @keyframes hero-leaf {
+    0% {
+      opacity: 0;
+    }
+    8% {
+      opacity: 0.9;
+    }
+    31% {
+      transform: translate(180%, 350%) rotate(85deg);
+    }
+    65%,
+    100% {
+      opacity: 0;
+      transform: translate(450%, 1250%) rotate(230deg);
+    }
+  }
+  @keyframes hero-flight {
+    0%,
+    95%,
+    100% {
+      opacity: 0;
+    }
+    12%,
+    75% {
+      opacity: 1;
+    }
+    to {
+      transform: translate(-175%, -100%);
+    }
+  }
+  @keyframes hero-flap {
+    to {
+      transform: scaleY(-0.45);
+    }
+  }
+  @keyframes hero-sway {
+    to {
+      transform: rotate(var(--sway, 1deg));
+    }
+  }
+  @keyframes hero-step {
+    from {
+      transform: rotate(-25deg);
+    }
+    to {
+      transform: rotate(25deg);
+    }
+  }
+  @keyframes hero-cloud {
+    to {
+      transform: translateX(-90%);
+    }
+  }
 }

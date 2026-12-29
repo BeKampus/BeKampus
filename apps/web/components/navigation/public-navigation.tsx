@@ -1,13 +1,12 @@
 "use client"
 
-import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { useCallback, useSyncExternalStore, type ReactNode } from "react"
 import { feedMode, type Search, type Topic } from "@/lib/public-search"
-import { DesktopNavigation } from "./desktop-navigation"
-import { MobileNavigation } from "./mobile-navigation"
-import { TopicStrip } from "./topic-strip"
-import { useSearchForm, type SearchForm } from "./use-search-form"
+import { DesktopNavigation } from "./desktop/desktop-navigation"
+import { MobileNavigation } from "./mobile/mobile-navigation"
+import { TopicStrip } from "./shared/topic-strip"
+import { useSearchForm, type SearchForm } from "./search/use-search-form"
 
 export function FeedNavigation() {
   const mode = feedMode(usePathname())
@@ -50,6 +49,7 @@ function PublicNavigation({
   form: SearchForm
   children?: ReactNode
 }) {
+  // Native fragment navigation moves keyboard focus to the feed as well as scrolling.
   const { setPanel, restore } = form
   const watchWidth = useCallback(
     (notify: () => void) => {
@@ -71,12 +71,12 @@ function PublicNavigation({
   )
   return (
     <header className="relative z-30 text-foreground [&_button:enabled]:cursor-pointer [&_button:enabled]:touch-manipulation [&_button:not([data-segment]):focus-visible]:outline-2 [&_button:not([data-segment]):focus-visible]:-outline-offset-2 [&_button:not([data-segment]):focus-visible]:outline-brand-strong">
-      <Link
+      <a
         href="#content"
         className="sr-only z-50 rounded-full bg-background px-4 py-2 focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
       >
         Saltar al contenido
-      </Link>
+      </a>
       {/* Render both layouts during SSR; CSS selects the visible one until hydration. */}
       {desktop !== false && (
         <DesktopNavigation form={form}>{children}</DesktopNavigation>

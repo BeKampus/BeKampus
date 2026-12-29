@@ -1,47 +1,32 @@
-<!-- BEGIN:nextjs-agent-rules -->
+# BeKampus repository instructions
 
-# This is NOT the Next.js you know
+## Scope and sources
 
-This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+- Work in the checkout and branch specified by the maintainer. For new work, use the issue and its branch. Push or merge only when authorized.
+- Read the relevant [product](docs/PRODUCT.md), [requirements](docs/REQUIREMENTS.md), [architecture](docs/ARCHITECTURE.md) and [development](docs/DEVELOPMENT.md) sections before changing behavior. Check the relevant migrations for database behavior.
+- Read the relevant guide under `apps/web/node_modules/next/dist/docs/` before changing Next.js code. Use Context7 for version-specific library documentation.
+- Use ADRs for consequential decisions about architecture, persisted data, access or product rules. Keep UI fixes and implementation details in the issue or PR.
 
-This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+## Environments
 
-<!-- END:nextjs-agent-rules -->
+- Use hosted `bekampus-dev` for routine web development and browser QA, including when the app runs on localhost. Use the existing hosted configuration. If it is missing or points to another project, flag the problem before running data-backed QA.
+- Use the disposable local Supabase stack only for database work such as migrations, RLS, seeds and concurrency checks. Running `pnpm db:reset` erases that local database.
+- Get explicit authorization before changing a hosted schema, seeding or administering hosted data, or changing a deployment. Verify the target project before running the command.
 
-## Skills and tooling
+## Implementation
 
-- React and Next.js: use `vercel-react-best-practices`.
-- UI, UX and accessibility: use `web-design-guidelines`.
-- Components and registries: use `shadcn`. Never run `npx shadcn@latest`; use the
-  pinned CLI: `pnpm --filter @workspace/ui exec shadcn <command> --cwd ../../apps/web`.
-- Database, auth and RLS: use `supabase` and `supabase-postgres-best-practices`.
-  Work only against the local Supabase stack.
-- For library documentation, use Context7. It complements, and does not replace,
-  the local Next.js docs required above.
+- Use English for code and documentation, Spanish for web copy and `America/Bogota` for business time.
+- Keep code with its feature. Reuse app components where behavior or markup is shared. Put reusable UI primitives in `packages/ui`.
+- Use `vercel-react-best-practices` for React and Next.js, `bekampus-design` and `web-design-guidelines` for UI review, and `shadcn` for components. Run the pinned CLI with `pnpm --filter @workspace/ui exec shadcn <command> --cwd ../../apps/web`.
+- Use `supabase` and `supabase-postgres-best-practices` for database work. Enforce access through RLS and explicit grants. Use public invoker RPCs over scoped functions in `private` with an empty search path. Keep service keys out of client code. Add new migrations and pgTAP allow/deny cases for access changes. Map RPC errors to web messages under `apps/web/lib`.
 
-## Sources of truth
+## UI workflow
 
-- Read `docs/PRODUCT.md`, `docs/REQUIREMENTS.md`, `docs/ARCHITECTURE.md`, `docs/DEVELOPMENT.md` and the relevant migrations before changing behavior. Record durable decisions in `docs/adr/`.
+- Make small fixes within the approved system directly. Check relevant loading, empty, error, canceled and full states, keyboard focus and responsive behavior against [DESIGN.md](docs/DESIGN.md).
+- For major visual or interaction changes, inspect the existing experience and references, compare concepts, and get maintainer approval before implementing. Use `frontend-design` to critique concepts. Use Build Web Apps for concept work and rendered QA when available, as described in [design tooling](docs/DESIGN-TOOLING.md).
+- Verify rendered changes in Codex's browser at relevant breakpoints. Include mobile and desktop screenshots for UI PRs. Add browser dependencies or MCP servers only when the task needs them.
 
 ## Checks
 
-- Run `pnpm format:check`, `pnpm lint`, `pnpm typecheck` and `pnpm build` before handing off app changes. Use Node 22 from `.nvmrc`.
-- For database work, run `pnpm db:start`, then `pnpm db:reset` to verify migrations and seed. **`pnpm db:reset` erases the local database.** Run `pnpm exec supabase test db` for pgTAP and `python3 scripts/verify-local-db.py` on a fresh local stack for seed repeatability and booking concurrency.
-- After schema changes, run `pnpm db:types` and format the generated file as described in `docs/DEVELOPMENT.md`.
-
-## Database access
-
-- Enforce permissions in the database with RLS and explicit grants. Use public invoker RPCs over scoped implementations in `private` with an empty search path. Keep service keys out of client code.
-- Add a migration for schema or access changes. Keep applied migrations intact. Cover access changes with pgTAP allow and deny cases.
-
-## Web conventions
-
-- Use English for code, identifiers, comments and documentation. Write user-facing web copy in Spanish. Use `America/Bogota` for business time.
-- When implementing RPC error handling, map the errors defined by migrations to UI messages in one place under `apps/web/lib`.
-- Put shared components in `packages/ui`. Follow `docs/DESIGN.md`, including loading, empty, error, canceled and full states where applicable. Check keyboard navigation and visible focus.
-
-## Workflow and skills
-
-- Start from an issue, work on its branch, run checks, then prepare a PR. Include mobile and desktop screenshots for UI changes. Push or merge only with the maintainer's authorization.
-- Use `supabase` and `supabase-postgres-best-practices` for database work. For UI work, use `vercel-react-best-practices` for React and Next.js, `web-design-guidelines` for interface reviews and `shadcn` for components when those skills are available.
-- Add Playwright or other MCP servers only when a concrete task needs them.
+- For web changes, use Node 22 and run `pnpm format:check`, `pnpm lint`, `pnpm typecheck`, `pnpm test` and `pnpm build`.
+- For database changes, verify migrations, access and seed on a fresh disposable stack. Follow the [database workflow](docs/DEVELOPMENT.md#database-workflow), including type regeneration after schema changes.

@@ -109,6 +109,23 @@ export function parseSearch(params: Params, topics: Topic[] = []): Search {
 }
 
 export const timeZone = "America/Bogota"
+const calendarDate = new Intl.DateTimeFormat("en-CA", {
+  timeZone,
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+})
+
+export function bogotaDate(date: Date) {
+  return calendarDate.format(date)
+}
+
+export function shiftDate(day: string, days: number) {
+  const date = new Date(day + "T00:00:00Z")
+  date.setUTCDate(date.getUTCDate() + days)
+  return date.toISOString().slice(0, 10)
+}
+
 const shortDate = new Intl.DateTimeFormat("es-CO", {
   timeZone,
   day: "numeric",

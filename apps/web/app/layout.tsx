@@ -1,9 +1,13 @@
-import type { Metadata } from "next"
+import type { Metadata, Viewport } from "next"
 import { Geist_Mono, Lato } from "next/font/google"
 
 import "./globals.css"
-import { ThemeProvider } from "@/components/theme-provider"
 import { cn } from "@workspace/ui/lib/utils"
+
+export const viewport: Viewport = {
+  viewportFit: "cover",
+  themeColor: "#ffffff",
+}
 
 export const metadata: Metadata = {
   title: "BeKampus",
@@ -20,6 +24,7 @@ const lato = Lato({
 const fontMono = Geist_Mono({
   subsets: ["latin"],
   variable: "--font-mono",
+  preload: false,
 })
 
 export default function RootLayout({
@@ -30,16 +35,16 @@ export default function RootLayout({
   return (
     <html
       lang="es"
-      suppressHydrationWarning
+      data-scroll-behavior="smooth"
       className={cn(
-        "antialiased",
+        "antialiased scheme-light has-[dialog[data-navigation-drawer][open]]:overflow-hidden has-[dialog[data-navigation-drawer][open]]:overscroll-none",
         fontMono.variable,
         "font-sans",
         lato.variable
       )}
     >
       <body className="has-[dialog[data-navigation-drawer][open]]:overflow-hidden">
-        <ThemeProvider>{children}</ThemeProvider>
+        {children}
       </body>
     </html>
   )
