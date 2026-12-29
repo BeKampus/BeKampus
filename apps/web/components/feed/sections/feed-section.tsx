@@ -1,7 +1,6 @@
 import type { ReactNode } from "react"
-import { FeedLink } from "@/components/feed/feed-link"
+import Link from "next/link"
 import { ArrowUpRight } from "lucide-react"
-import { cardRow } from "./catalog/card-row"
 import { cn } from "@workspace/ui/lib/utils"
 import {
   Empty,
@@ -35,16 +34,17 @@ export function FeedSection({
       <div className="flex items-center justify-between gap-3">
         <h2
           id={id}
+          tabIndex={-1}
           className={cn(
             sectionTitle,
-            "scroll-mt-44 md:scroll-mt-28",
+            "section-anchor",
             compact && "text-xl md:text-2xl xl:text-3xl"
           )}
         >
           {title}
         </h2>
         {href && (
-          <FeedLink
+          <Link
             href={href}
             aria-label={`Ver todo · ${title}`}
             className="group flex min-h-11 shrink-0 items-center gap-1.5 rounded-lg text-sm font-bold text-brand-strong underline-offset-4 hover:underline"
@@ -55,7 +55,7 @@ export function FeedSection({
               size={18}
               className="box-content rounded-full bg-emerald-50 p-2 group-hover:bg-emerald-100"
             />
-          </FeedLink>
+          </Link>
         )}
       </div>
       {children}
@@ -73,7 +73,9 @@ export function FeedLoading({
   return (
     <div
       role="status"
-      className={topics ? "grid grid-cols-2 gap-3 lg:grid-cols-4" : cardRow}
+      className={
+        topics ? "grid grid-cols-2 gap-3 lg:grid-cols-4" : "feed-card-row"
+      }
     >
       <span className="sr-only">Cargando {title.toLowerCase()}…</span>
       {Array.from({ length: 4 }, (_, index) =>

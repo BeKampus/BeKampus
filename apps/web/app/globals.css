@@ -2,15 +2,24 @@
 @source "../{app,components,lib}/**/*.{ts,tsx}";
 
 @media (prefers-reduced-motion: no-preference) {
-  html:has(#discover) {
+  html:has(.section-anchor) {
     scroll-behavior: smooth;
   }
+}
+
+/* Fragment targets are read-only. Interactive elements have their own focus styles. */
+@utility section-anchor {
+  @apply scroll-mt-44 outline-none md:scroll-mt-28;
+}
+
+@utility feed-card-row {
+  @apply grid min-w-0 snap-x snap-mandatory auto-cols-[min(78vw,20rem)] grid-flow-col gap-4 overflow-x-auto [scrollbar-width:none] *:snap-start motion-safe:scroll-smooth [&::-webkit-scrollbar]:hidden;
+  @apply max-sm:-mx-5 max-sm:scroll-px-5 max-sm:px-5 sm:auto-cols-[calc((100%-1rem)/2)] lg:auto-cols-[calc((100%-3.75rem)/4)] lg:gap-5;
 }
 
 @theme inline {
   --color-brand: var(--color-green-600);
   --color-brand-strong: var(--color-green-700);
-  --color-canvas: var(--canvas);
   --color-track: var(--track);
   --shadow-field: 0 3px 16px #0002;
   --shadow-panel: 0 4px 28px #0002;
@@ -24,7 +33,6 @@
 }
 
 :root {
-  --canvas: var(--color-gray-100);
   --track: oklch(0.935 0 0);
 }
 

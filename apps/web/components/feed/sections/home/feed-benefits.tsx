@@ -1,4 +1,4 @@
-import { FeedLink } from "@/components/feed/feed-link"
+import Link from "next/link"
 import { ArrowUpRight } from "lucide-react"
 import { feedPaths } from "@/lib/public-search"
 import { CampusSticker } from "../campus-sticker"
@@ -8,7 +8,7 @@ export function FeedBenefits() {
   return (
     <FeedSection id="benefits" title="¿Por qué usar BeKampus?">
       <div className="mt-3 grid grid-cols-2 gap-3 text-[#142e28] sm:gap-5 md:grid-cols-[1.3fr_1fr_1fr] lg:mt-4 lg:gap-5 [&_h3]:text-xl [&_h3]:leading-tight [&_h3]:font-black [&_h3]:tracking-tight [&_h3]:text-balance sm:[&_h3]:text-2xl [&_p]:mt-2 [&_p]:text-sm [&_p]:text-pretty lg:[&_p]:text-base">
-        <FeedLink
+        <Link
           href={feedPaths.communities}
           className="group relative col-span-2 flex flex-col justify-between rounded-3xl bg-[#d7c5fa] p-5 sm:p-7 md:col-span-1 md:row-span-2 lg:rounded-4xl lg:p-7"
         >
@@ -26,8 +26,8 @@ export function FeedBenefits() {
               Ver comunidades <ArrowUpRight size={17} aria-hidden />
             </span>
           </div>
-        </FeedLink>
-        <FeedLink
+        </Link>
+        <Link
           href={feedPaths.events}
           className="group relative col-span-2 my-1 flex min-h-44 items-center rounded-3xl bg-[#ffb5a4] p-5 sm:min-h-52 sm:p-7 md:my-0 lg:min-h-52 lg:rounded-4xl lg:p-7"
         >
@@ -42,7 +42,7 @@ export function FeedBenefits() {
             name="calendar"
             className="absolute -top-3 -right-2 w-[43%] max-w-44 rotate-6 motion-safe:transition-transform motion-safe:group-hover:rotate-0 sm:-top-6 sm:max-w-56 lg:-top-7 lg:max-w-56"
           />
-        </FeedLink>
+        </Link>
         <div className="flex flex-col justify-between rounded-3xl bg-[#ddefa5] p-4 sm:p-7 lg:rounded-4xl">
           <CampusSticker
             name="tickets"

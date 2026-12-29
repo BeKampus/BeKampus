@@ -1,9 +1,9 @@
 "use client"
 
-import { useEffect, useRef, useState, type ReactNode } from "react"
+import { useRef, type ReactNode } from "react"
 import { ChevronLeft, ChevronRight } from "lucide-react"
 import { cn } from "@workspace/ui/lib/utils"
-import { cardRow } from "./card-row"
+import { useScrollEdges } from "@/hooks/use-scroll-edges"
 
 type Props = { title: string; children: ReactNode[] }
 
@@ -23,27 +23,7 @@ export function Carousel({ title, children }: Props) {
 
 function ScrollableRow({ title, children }: Props) {
   const list = useRef<HTMLUListElement>(null)
-  const [edges, setEdges] = useState({ start: true, end: true })
-  useEffect(() => {
-    const rail = list.current!
-    function update() {
-      const start = rail.scrollLeft < 1
-      const end = rail.scrollLeft + rail.clientWidth >= rail.scrollWidth - 1
-      setEdges((previous) =>
-        previous.start === start && previous.end === end
-          ? previous
-          : { start, end }
-      )
-    }
-    update()
-    const resize = new ResizeObserver(update)
-    resize.observe(rail)
-    rail.addEventListener("scroll", update, { passive: true })
-    return () => {
-      rail.removeEventListener("scroll", update)
-      resize.disconnect()
-    }
-  }, [children.length])
+  const edges = useScrollEdges(list, children.length)
 
   function control(back: boolean) {
     const Icon = back ? ChevronLeft : ChevronRight
@@ -70,7 +50,11 @@ function ScrollableRow({ title, children }: Props) {
   return (
     <div className="relative min-w-0">
       {control(true)}
-      <ul ref={list} aria-label={title} className={cardRow}>
+      <ul
+        ref={list}
+        aria-label={title}
+        className="feed-card-row focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand-strong"
+      >
         {children}
       </ul>
       {control(false)}

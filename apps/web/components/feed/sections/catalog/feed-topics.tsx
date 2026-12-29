@@ -1,6 +1,6 @@
 import { Suspense } from "react"
 import Image from "next/image"
-import { FeedLink } from "@/components/feed/feed-link"
+import Link from "next/link"
 import { ArrowUpRight } from "lucide-react"
 import { feedTopics } from "@/lib/feed"
 import { searchPath, type Mode, type Topic } from "@/lib/public-search"
@@ -59,47 +59,71 @@ type Props = {
   mode: Mode
 }
 
-export function FeedTopics(props: Props) {
+type TopicRequest = ReturnType<typeof feedTopics>
+
+export function FeedTopics({ client, mode, now }: Props) {
+  // Start one shared query for the topic cards and topic-specific collections.
+  const topics = feedTopics(client)
   return (
-    <Suspense fallback={<FeedLoading title="temas" topics />}>
-      <TopicCollections {...props} />
-    </Suspense>
+    <>
+      <FeedSection id="topics" title={topicTitles[mode]}>
+        <Suspense fallback={<FeedLoading title="temas" topics />}>
+          <TopicOverview topics={topics} mode={mode} />
+        </Suspense>
+      </FeedSection>
+      {mode !== "all" && (
+        <Suspense>
+          <TopicCollections
+            client={client}
+            mode={mode}
+            now={now}
+            topics={topics}
+          />
+        </Suspense>
+      )}
+    </>
   )
 }
 
-async function TopicCollections({ client, mode, now }: Props) {
-  const { data, error } = await feedTopics(client)
-  return (
-    <>
-      <div id="topics" tabIndex={-1} className="scroll-mt-44 md:scroll-mt-28">
-        <FeedSection id="topic-title" title={topicTitles[mode]}>
-          {data?.length ? (
-            <TopicCards topics={data} mode={mode} />
-          ) : (
-            <FeedNotice
-              error={!!error}
-              message="Aún no hay temas disponibles."
-            />
-          )}
-        </FeedSection>
-      </div>
-      {mode !== "all" &&
-        data
-          ?.slice(0, 4)
-          .map((topic) => (
-            <CatalogRow
-              key={topic.slug}
-              id={`topic-${topic.slug}`}
-              client={client}
-              now={now}
-              title={topicsBySlug.get(topic.slug)?.[mode] ?? topic.name}
-              search={{ mode, topic: topic.slug }}
-              topicIds={[topic.id, ...topic.children.map((child) => child.id)]}
-              optional
-            />
-          ))}
-    </>
+async function TopicOverview({
+  topics,
+  mode,
+}: {
+  topics: TopicRequest
+  mode: Mode
+}) {
+  const { data, error } = await topics
+  return data?.length ? (
+    <TopicCards topics={data} mode={mode} />
+  ) : (
+    <FeedNotice error={!!error} message="Aún no hay temas disponibles." />
   )
+}
+
+async function TopicCollections({
+  client,
+  mode,
+  now,
+  topics,
+}: Omit<Props, "mode"> & {
+  topics: TopicRequest
+  mode: Exclude<Mode, "all">
+}) {
+  const { data } = await topics
+  return data
+    ?.slice(0, 4)
+    .map((topic) => (
+      <CatalogRow
+        key={topic.slug}
+        id={`topic-${topic.slug}`}
+        client={client}
+        now={now}
+        title={topicsBySlug.get(topic.slug)?.[mode] ?? topic.name}
+        search={{ mode, topic: topic.slug }}
+        topicIds={[topic.id, ...topic.children.map((child) => child.id)]}
+        optional
+      />
+    ))
 }
 
 function TopicCards({ topics, mode }: { topics: Topic[]; mode: Mode }) {
@@ -109,7 +133,7 @@ function TopicCards({ topics, mode }: { topics: Topic[]; mode: Mode }) {
         const topic = topicsBySlug.get(slug)
         return (
           <li key={slug} className="grid min-w-0">
-            <FeedLink
+            <Link
               href={searchPath({
                 mode: mode === "communities" ? "communities" : "events",
                 topic: slug,
@@ -135,7 +159,7 @@ function TopicCards({ topics, mode }: { topics: Topic[]; mode: Mode }) {
                 {mode === "events" ? (topic?.plan ?? name) : name}
               </span>
               <ArrowUpRight aria-hidden className="size-5 sm:size-7" />
-            </FeedLink>
+            </Link>
           </li>
         )
       })}

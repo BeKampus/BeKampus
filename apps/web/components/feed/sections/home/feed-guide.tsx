@@ -1,4 +1,4 @@
-import { FeedLink } from "@/components/feed/feed-link"
+import Link from "next/link"
 import { ArrowRight } from "lucide-react"
 import { feedPaths } from "@/lib/public-search"
 import { CampusSticker } from "../campus-sticker"
@@ -36,7 +36,7 @@ export function FeedGuide() {
       <h2
         id="about"
         tabIndex={-1}
-        className={`${sectionTitle} scroll-mt-44 text-center md:scroll-mt-28`}
+        className={`${sectionTitle} section-anchor text-center`}
       >
         Cómo funciona BeKampus
       </h2>
@@ -77,7 +77,7 @@ export function FeedGuide() {
           </li>
         ))}
       </ol>
-      <FeedLink
+      <Link
         href={feedPaths.events}
         className="group inline-flex min-h-12 items-center gap-2 rounded-full bg-[#e7f4c8] px-6 font-bold hover:bg-[#daefa6] motion-safe:transition-[background-color,scale] motion-safe:duration-200 motion-safe:active:scale-95"
       >
@@ -87,7 +87,7 @@ export function FeedGuide() {
           aria-hidden
           className="motion-safe:transition-transform motion-safe:group-hover:translate-x-1"
         />
-      </FeedLink>
+      </Link>
     </section>
   )
 }

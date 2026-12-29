@@ -12,7 +12,7 @@ export default function FeedLayout({
       <main
         id="content"
         tabIndex={-1}
-        className="pt-[calc(10rem+env(safe-area-inset-top))] md:pt-4"
+        className="pt-[calc(10rem+env(safe-area-inset-top))] outline-none md:pt-4"
       >
         {children}
       </main>

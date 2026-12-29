@@ -1,5 +1,5 @@
 import Image from "next/image"
-import { FeedLink } from "./feed-link"
+import Link from "next/link"
 import { ArrowUp, ArrowUpRight } from "lucide-react"
 import { feedPaths, searchPath } from "@/lib/public-search"
 
@@ -9,7 +9,7 @@ export function FeedFooter() {
       <div className="mx-auto max-w-7xl">
         <div className="grid gap-9 pb-8 sm:grid-cols-[1fr_auto] md:pb-11">
           <div>
-            <FeedLink
+            <Link
               href={feedPaths.all}
               aria-label="BeKampus, inicio"
               className="inline-flex min-h-11 items-center"
@@ -18,10 +18,11 @@ export function FeedFooter() {
                 src="/navigation/bekampus-dark.webp"
                 alt="BeKampus"
                 width={172}
-                height={49}
+                height={50}
                 unoptimized
+                className="h-auto"
               />
-            </FeedLink>
+            </Link>
             <p className="mt-4 max-w-xs text-lg leading-snug text-[#e1ead8]">
               Eventos y comunidades para vivir la universidad en Bogotá.
             </p>
@@ -34,14 +35,14 @@ export function FeedFooter() {
               <h2 className="mb-1 font-black text-[#ddecad]">Explora</h2>
               <ul className="text-sm text-[#e1ead8] [&_a]:inline-flex [&_a]:min-h-11 [&_a]:items-center">
                 <li>
-                  <FeedLink href={searchPath({ mode: "events" })}>
+                  <Link href={searchPath({ mode: "events" })}>
                     Todos los eventos
-                  </FeedLink>
+                  </Link>
                 </li>
                 <li>
-                  <FeedLink href={searchPath({ mode: "communities" })}>
+                  <Link href={searchPath({ mode: "communities" })}>
                     Todas las comunidades
-                  </FeedLink>
+                  </Link>
                 </li>
                 <li>
                   <a href="#topics">Temas</a>
@@ -52,7 +53,7 @@ export function FeedFooter() {
               <h2 className="mb-1 font-black text-[#ddecad]">BeKampus</h2>
               <ul className="text-sm text-[#e1ead8] [&_a]:inline-flex [&_a]:min-h-11 [&_a]:items-center [&_a]:gap-1.5">
                 <li>
-                  <FeedLink href="/#about">Cómo funciona</FeedLink>
+                  <a href="/#about">Cómo funciona</a>
                 </li>
                 <li>
                   <a href="https://bogota.unal.edu.co/">

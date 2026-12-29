@@ -75,7 +75,7 @@ export function feedCommunities(
     .limit(3, { referencedTable: "community_campuses" })
 }
 
-export function feedTopics(client: Client) {
+export async function feedTopics(client: Client) {
   return client
     .from("topics")
     .select("id,slug,name,children:topics(id)")
