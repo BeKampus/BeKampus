@@ -21,7 +21,7 @@ The design workflow lives in [AGENTS.md](../AGENTS.md), the product design recor
 
 ## Visual verification
 
-Use the [development guide](DEVELOPMENT.md) for startup. For a local design review use the local stack and demo content when the flow needs data. Check the environment target before opening data-backed pages. Use a browser session with public or demo content suitable for screenshots.
+Follow the [development guide](DEVELOPMENT.md#hosted-development-and-vercel-preview) for the review environment. Use public or demo content suitable for screenshots.
 
 For a major change, capture the baseline and implementation at equivalent sizes, content and states. Start, for example, at 1440, 768 and 390 CSS pixels, then test the actual breakpoints and narrow reflow. Document route, width, data state, interactions checked and concrete findings. Reset the browser viewport override after the review. Include desktop and mobile evidence in the review handoff when appropriate.
 

@@ -1,27 +1,21 @@
 # Development guide
 
-Use Node 22, the pnpm version in `package.json` and Docker for the local Supabase stack. Install the existing dependencies with `pnpm install --frozen-lockfile`.
+Use Node 22 and the pnpm version in `package.json`. Install dependencies with `pnpm install --frozen-lockfile`.
 
-## Local and cloud environments
+## Hosted development and Vercel Preview
 
-Run `pnpm db:start`, then `pnpm exec supabase status` locally. Copy the API URL and **publishable** key into the ignored `apps/web/.env.local`, using the variable names from `apps/web/.env.example`. The status command may display other credentials. Keep its output private.
+Run the web app and browser QA against `bekampus-dev`, including when Next.js runs on localhost. [ADR 003](adr/003-hosted-development-environment.md) explains the environment split.
 
-| Variable                               | Local                             | Cloud                                           |
-| -------------------------------------- | --------------------------------- | ----------------------------------------------- |
-| `NEXT_PUBLIC_SUPABASE_URL`             | Local API URL from status         | URL of the intended Supabase environment        |
-| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Local publishable key from status | Publishable key for that same cloud environment |
+1. In the ignored `apps/web/.env.local`, set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` from `bekampus-dev`. The [template](../apps/web/.env.example) lists the application's two variables.
+2. Run `pnpm dev` and open `http://localhost:3000`. For performance checks, use the deployed Preview or run `pnpm build` and `pnpm --filter web start` with the same Supabase project.
 
-The app needs no secret key. Preview and production use separate cloud environments. Keep the local environment file out of Git. Email confirmation is enabled locally. Use the local mail viewer to confirm test accounts. RLS and explicit grants control API access. `auto_expose_new_tables = false` also applies locally. Verify the equivalent setting separately on any cloud project.
+### Hosted maintenance
 
-Run `pnpm dev` for the web app. Its proxy refreshes the session without requiring a login on public routes.
+Hosted schema, seed and deployment changes require authorization for the target environment.
 
-### Hosted development and Vercel Preview
-
-Use the `bekampus-dev` project in the separate **BeKampus Dev** Supabase organization for daily web development and Vercel Preview. Keep the local Docker stack for migration checks and local demo accounts. The [environment decision](adr/003-hosted-development-environment.md) describes the separation from production.
-
-1. Use the `bekampus-dev` API URL and publishable key in `apps/web/.env.local`. Set the same two variables for **Preview** in Vercel, then start a new preview deployment to pick up the values. Leave the Production variables assigned to the production project.
-2. In Supabase, enable the Data API and disable automatic grants on new tables. Verify that RLS is on and that the migrations have the intended explicit grants.
-3. Use the **session pooler connection string from `bekampus-dev`** for remote database maintenance. Keep it in a private shell variable named `BEKAMPUS_DEV_DB_URL`. Use the project-specific database username and require TLS. Verify the project reference in the username and review the dry run before applying migrations.
+1. Vercel Preview uses the same two public variables from `bekampus-dev`. Redeploy Preview after changing them. Production uses its own Supabase project.
+2. In Supabase, enable the Data API and disable automatic grants on new tables. Verify RLS and the explicit grants in the migrations.
+3. For database maintenance, use the `bekampus-dev` session pooler connection string in a private shell variable named `BEKAMPUS_DEV_DB_URL`. Require TLS, verify the project reference in the username and review the dry run before applying migrations.
 
    ```sh
    pnpm exec supabase db push --remote="$BEKAMPUS_DEV_DB_URL" --skip-vault --dry-run
@@ -30,7 +24,7 @@ Use the `bekampus-dev` project in the separate **BeKampus Dev** Supabase organiz
    pnpm exec supabase db query --remote="$BEKAMPUS_DEV_DB_URL" --file supabase/preview-seed.sql
    ```
 
-4. Open the deployed Preview signed out. Check the home feed, event details and search. Drafts and sign-in-only events must be unavailable, including by direct URL. Public canceled events can open by direct URL and must be absent from the upcoming agenda. The seed creates dates relative to when each event is first inserted. Update the seeded dates in development if the agenda ages out.
+4. Verify the affected flow in Preview. The preview seed creates event dates relative to insertion. Refresh the development fixtures if those dates have passed.
 
 The preview seed contains clearly labeled fictional events and communities. It is outside the migration chain and the automatic local seed, so applying migrations alone never loads it.
 
@@ -40,17 +34,19 @@ The preview seed contains clearly labeled fictional events and communities. It i
 - Vercel Preview uses `bekampus-dev`. Use the protected branch URL while developing an issue. `dev.bekampus.com` is reserved for the active feature branch; reassign it in Vercel when changing branches or before deleting the previous branch. Keep Vercel Authentication enabled and verify that the preview domain requires sign-in before sharing it.
 - Cloudflare manages the DNS zone. Configure the `dev` CNAME using the value shown in Vercel's domain settings (DNS only), without changing the apex or `www` records.
 
-Production schema rollouts require separate approval. Use the production session pooler connection string in a private shell variable, verify the project reference, run `supabase db push --remote="$BEKAMPUS_PROD_DB_URL" --skip-vault --dry-run`, review the pending migrations and then run the same command without `--dry-run`. Never pass `--include-seed`. Verify the remote migration history and public discovery after the rollout. The initial four repository migrations were applied to `bekampus-web` on 2026-12-26.
+Production schema rollouts require separate approval. Use the production session pooler connection string in a private shell variable, verify the project reference and review `supabase db push --remote="$BEKAMPUS_PROD_DB_URL" --skip-vault --dry-run`. Apply the reviewed migrations without `--include-seed`, then verify the migration history and public discovery.
 
 ## Database workflow
+
+Reserve the local Docker stack for migrations, permissions, seeds and concurrency testing. Start it with `pnpm db:start`. Keep the web app's `.env.local` pointed at `bekampus-dev`.
 
 | Command         | Effect                                                                                                                   |
 | --------------- | ------------------------------------------------------------------------------------------------------------------------ |
 | `pnpm db:start` | Starts the local stack.                                                                                                  |
 | `pnpm db:stop`  | Stops the local stack.                                                                                                   |
 | `pnpm db:reset` | **Erases the local database** and reapplies migrations and seed. Use a disposable stack or preserve data first.          |
-| `pnpm db:push`  | Applies pending migrations to the configured remote. Requires an explicit target and separate authorization.             |
-| `pnpm db:types` | Generates `apps/web/lib/supabase/database.types.ts` from the running local database. |
+| `pnpm db:push`  | Applies pending migrations to the CLI's configured remote by default. For hosted changes, use the explicit target above. |
+| `pnpm db:types` | Generates `apps/web/lib/supabase/database.types.ts` from the running local database.                                    |
 
 The migrations install the UNAL catalog, its sedes, the verified email domain and
 the initial topics in every environment. The local seed adds fictional
@@ -71,7 +67,7 @@ pnpm db:types
 pnpm exec prettier --write apps/web/lib/supabase/database.types.ts
 ```
 
-## Local demo accounts
+## Local database test accounts
 
 From the repository root, run `python3 scripts/dev-users.py` after starting the seeded local stack. The script uses the project's loopback API and local Docker database. It can be run again after a reset or to restore the development password. It confirms the four accounts without sending email.
 
