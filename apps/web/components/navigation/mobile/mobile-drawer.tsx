@@ -86,12 +86,11 @@ export function MobileDrawer({
       role="search"
       data-writing={writing}
       className="group/drawer absolute inset-x-0 mx-auto flex h-full flex-col gap-3 px-2.5 pt-[max(.5rem,env(safe-area-inset-top))] pb-[max(.75rem,env(safe-area-inset-bottom))] data-[writing=true]:overflow-clip data-[writing=true]:px-0 data-[writing=true]:pb-0 max-[360px]:gap-2 landscape:gap-2"
-      onSubmit={async (event) => {
+      onSubmit={(event) => {
         event.preventDefault()
-        if (await form.submit()) {
+        void form.submit(() => {
           submitted.current = true
-          close()
-        }
+        })
       }}
     >
       <div
@@ -253,7 +252,8 @@ export function MobileDrawer({
             </button>
             <button
               type="submit"
-              className="flex h-12 items-center gap-2 rounded-xl bg-brand-strong px-6 text-white hover:brightness-90"
+              disabled={form.submitting}
+              className="flex h-12 items-center gap-2 rounded-xl bg-brand-strong px-6 text-white enabled:hover:brightness-90"
             >
               <Search size={19} strokeWidth={2.5} aria-hidden /> Buscar
             </button>

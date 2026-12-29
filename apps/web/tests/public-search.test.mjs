@@ -188,7 +188,7 @@ test("suggestions are public, bounded, cacheable and preserve topics and exact p
     assert.equal(url.origin, "http://127.0.0.1:54321")
     assert.equal(headers.has("cookie"), false)
     assert.equal(headers.get("apikey"), "fixture-public-key")
-    calls.push({ table, params })
+    calls.push({ table, params, revalidate: init?.next?.revalidate })
     if (fail)
       return Response.json({ message: "fixture unavailable" }, { status: 400 })
     if (table === "topics" && params.get("parent_id") === "is.null") {
@@ -223,6 +223,8 @@ test("suggestions are public, bounded, cacheable and preserve topics and exact p
   assert.deepEqual(await getCategories(), [
     { slug: "cultura", name: "Cultura" },
   ])
+  assert.equal(calls[0].revalidate, 60)
+  calls.length = 0
   const response = await request("mode=events&field=query&text=cultura")
   assert.equal(response.status, 200)
   assert.equal(response.headers.get("Cache-Control"), "private, max-age=60")
@@ -231,6 +233,7 @@ test("suggestions are public, bounded, cacheable and preserve topics and exact p
   assert.equal(names.length, 12)
   assert.equal(names[0].name, "Cultura")
   assert.ok(names.some(({ name }) => name === "Cultura digital"))
+  assert.ok(calls.every(({ revalidate }) => revalidate === undefined))
 
   calls.length = 0
   const places = await (
@@ -260,7 +263,11 @@ test("suggestions are public, bounded, cacheable and preserve topics and exact p
   assert.equal(await isCampusPlace("sede bogota"), true)
   assert.equal(await isCampusPlace("UNAL"), true)
   assert.equal(await isCampusPlace("Sala"), false)
-  assert.ok(calls.every(({ table }) => table === "campuses"))
+  assert.ok(
+    calls.every(
+      ({ table, revalidate }) => table === "campuses" && revalidate === 60
+    )
+  )
 
   const invalid = await request("mode=unknown&field=place")
   assert.equal(invalid.status, 400)

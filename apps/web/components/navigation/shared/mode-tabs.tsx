@@ -1,4 +1,4 @@
-import Link, { useLinkStatus } from "next/link"
+import Link from "next/link"
 import { useEffect, useLayoutEffect, useRef } from "react"
 import type { AnimationItem, LottiePlayer } from "lottie-web"
 import { cn } from "@workspace/ui/lib/utils"
@@ -66,18 +66,6 @@ export function ModeIcon({
       )}
     />
   )
-}
-
-function PendingTab() {
-  const { pending } = useLinkStatus()
-  return pending ? (
-    <span
-      role="status"
-      className="absolute -inset-x-2 inset-y-0 rounded-xl bg-brand/10 motion-safe:animate-pulse"
-    >
-      <span className="sr-only">Cargando…</span>
-    </span>
-  ) : null
 }
 
 type ModeTabsProps = {
@@ -174,7 +162,6 @@ export function ModeTabs({ mode, onChange, onSlideEnd }: ModeTabsProps) {
               className={className}
             >
               {content}
-              <PendingTab />
             </Link>
           )
         if (key === "all") return null

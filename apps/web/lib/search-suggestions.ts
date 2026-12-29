@@ -15,8 +15,15 @@ function formatEventDate(startsAt: string) {
 
 export const locationLabel = (campus: string) => `Sede ${campus}`
 
+function createLookupClient() {
+  // Topics and campuses are public reference data with infrequent updates.
+  return createPublicClient((input, init) =>
+    fetch(input, { ...init, next: { revalidate: 60 } })
+  )
+}
+
 export async function getCategories() {
-  const { data } = await createPublicClient()
+  const { data } = await createLookupClient()
     .from("topics")
     .select("slug,name")
     .is("parent_id", null)
@@ -33,7 +40,7 @@ export function getCampuses(client: Client) {
 export async function isCampusPlace(place?: string) {
   if (!place) return false
   try {
-    const { data, error } = await getCampuses(createPublicClient())
+    const { data, error } = await getCampuses(createLookupClient())
     if (error) return false
     const term = normalize(place)
     return data.some(

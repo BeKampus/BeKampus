@@ -1,6 +1,12 @@
 import Link from "next/link"
 import { feedPaths } from "@/lib/public-search"
-import { useEffect, useRef, useState, type ReactNode } from "react"
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react"
 import {
   ArrowLeft,
   CircleUserRound,
@@ -79,6 +85,10 @@ export function MobileNavigation({
   const drawer = useRef<HTMLDialogElement>(null)
   const [hidden, setHidden] = useState(false)
   const [scrolled, setScrolled] = useState(false)
+
+  useLayoutEffect(() => {
+    if (!form.active) drawer.current?.close()
+  }, [form.active])
 
   useEffect(() => {
     let last = window.scrollY

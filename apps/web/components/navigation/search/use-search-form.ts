@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react"
+import { useCallback, useEffect, useState, useTransition } from "react"
 import { useRouter } from "next/navigation"
 import {
   normalize,
@@ -35,6 +35,7 @@ export function useSearchForm(
   sharedPlace = false
 ) {
   const router = useRouter()
+  const [submitting, startNavigation] = useTransition()
   const [pendingMode, changeMode] = useState<Scope>()
   const [drafts, setDrafts] = useState(() => initialDrafts(search, sharedPlace))
   const [panel, changePanel] = useState<Field | null>(null)
@@ -51,12 +52,17 @@ export function useSearchForm(
   // "All" is a feed tab. A search always targets events or communities.
   const currentScope = current === "all" ? "events" : current
   const scope = pendingMode ?? currentScope
+  const open = panel !== null
+  useEffect(() => {
+    if (open) router.prefetch(searchPath({ mode: scope }))
+  }, [open, router, scope])
+
   const { clearedTopic, ...selection } = drafts[scope]
   const draft =
     input !== undefined && (panel === "query" || panel === "place")
       ? { ...selection, [panel]: input }
       : selection
-  useSuggestionPreload(scope, panel !== null)
+  useSuggestionPreload(scope, open)
   const fields = getFields(scope, draft)
   const active =
     panel === "dates" || panel === "kind" ? fields.middle.id : panel
@@ -94,30 +100,32 @@ export function useSearchForm(
     else update({ [field]: undefined })
   }
 
-  async function submit() {
+  async function submit(close: () => void) {
+    if (submitting) return
     let selected = place
     if (place && active === "place" && input !== undefined) {
       // Enter can arrive before the debounced request. A canceled request
       // means the user has since edited the field or closed the form.
       const items = await places.getItems()
-      if (!items) return false
+      if (!items) return
       selected = items.find(
         (item) => normalize(item.name) === normalize(place)
       )?.name
-      if (!selected) return false
+      if (!selected) return
     }
-    router.push(
-      searchPath({
-        ...draft,
-        mode: scope,
-        topic: search?.topic === clearedTopic ? undefined : search?.topic,
-        query: draft.query?.trim(),
-        place: selected,
-      })
-    )
-    window.scrollTo({ top: 0, behavior: "instant" })
-    setPanel(null)
-    return true
+    const href = searchPath({
+      ...draft,
+      mode: scope,
+      topic: search?.topic === clearedTopic ? undefined : search?.topic,
+      query: draft.query?.trim(),
+      place: selected,
+    })
+    // Close the form in the same transition that replaces the current view.
+    startNavigation(() => {
+      router.push(href)
+      setPanel(null)
+      close()
+    })
   }
 
   return {
@@ -136,6 +144,7 @@ export function useSearchForm(
     pick,
     clear,
     submit,
+    submitting,
     results: !!search,
   }
 }

@@ -10,7 +10,6 @@ import { Notch } from "../shared/notch"
 import { ModeTabs } from "../shared/mode-tabs"
 import { DesktopSearch } from "./desktop-search"
 import type { SearchForm } from "../search/use-search-form"
-import { useDesktopScroll } from "./use-desktop-scroll"
 
 function Logo() {
   return (
@@ -51,16 +50,26 @@ export function DesktopNavigation({
   const bar = useRef<HTMLFormElement>(null)
   const trigger = useRef<HTMLButtonElement | null>(null)
   const [editing, setEditing] = useState(false)
+  const [scrolled, setScrolled] = useState(false)
   const { active, setPanel, results, restore } = form
   const nav = useRef<HTMLElement>(null)
   const finishTabChange = useCallback(() => setEditing(false), [])
-  const collapse = useCallback(() => {
-    setPanel(null)
-    restore()
-  }, [setPanel, restore])
-  const scrolled = useDesktopScroll(results, editing, collapse)
   const expanded = editing || (results && !scrolled)
   const notched = !expanded && !results
+
+  useEffect(() => {
+    function trackScroll() {
+      const compact = window.scrollY > (results ? 88 : 0)
+      if (results && compact && !scrolled && !editing) {
+        setPanel(null)
+        restore()
+      }
+      setScrolled(compact)
+    }
+    trackScroll()
+    window.addEventListener("scroll", trackScroll, { passive: true })
+    return () => window.removeEventListener("scroll", trackScroll)
+  }, [editing, restore, results, scrolled, setPanel])
 
   const dismiss = useCallback(() => {
     setPanel(null)

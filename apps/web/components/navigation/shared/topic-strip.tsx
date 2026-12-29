@@ -1,6 +1,6 @@
 import Link from "next/link"
 import { searchPath, type Search, type Topic } from "@/lib/public-search"
-import { useRef, useState, useEffect } from "react"
+import { useEffect, useRef } from "react"
 import {
   ArrowLeft,
   ArrowRight,
@@ -12,6 +12,7 @@ import {
   type LucideIcon,
 } from "lucide-react"
 import { cn } from "@workspace/ui/lib/utils"
+import { useScrollEdges } from "@/hooks/use-scroll-edges"
 
 const topicStyles: Record<string, [LucideIcon, string]> = {
   deportes: [Volleyball, "rounded-full bg-orange-300"],
@@ -29,26 +30,7 @@ export function TopicStrip({
 }) {
   const options = [{ name: "Todos", slug: undefined }, ...topics]
   const rail = useRef<HTMLDivElement>(null)
-  const [edges, setEdges] = useState({ start: true, end: false })
-
-  useEffect(() => {
-    const node = rail.current!
-    function syncEdges() {
-      const start = node.scrollLeft < 1
-      const end = node.scrollLeft + node.clientWidth >= node.scrollWidth - 1
-      setEdges((prev) =>
-        prev.start === start && prev.end === end ? prev : { start, end }
-      )
-    }
-    syncEdges()
-    const resize = new ResizeObserver(syncEdges)
-    resize.observe(node)
-    node.addEventListener("scroll", syncEdges, { passive: true })
-    return () => {
-      node.removeEventListener("scroll", syncEdges)
-      resize.disconnect()
-    }
-  }, [])
+  const edges = useScrollEdges(rail, options.length)
 
   useEffect(() => {
     const node = rail.current
@@ -100,7 +82,6 @@ export function TopicStrip({
               key={slug ?? ""}
               href={searchPath({ ...search, topic: slug })}
               scroll={false}
-              prefetch={false}
               aria-current={slug === search.topic ? "true" : undefined}
               className="flex h-10 shrink-0 snap-start items-center gap-1.5 rounded-full bg-background px-3 text-sm whitespace-nowrap shadow-topic transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand-strong aria-current:bg-muted aria-current:shadow-inner min-[900px]:basis-1/6 md:h-18 md:basis-1/5 md:flex-col md:justify-center md:rounded-none md:border-b-2 md:border-transparent md:p-0 md:text-[13px] md:font-bold md:text-muted-foreground md:shadow-none md:aria-current:border-foreground md:aria-current:bg-transparent md:aria-current:text-foreground md:aria-current:shadow-none lg:basis-1/8 xl:basis-1/9"
             >

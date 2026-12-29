@@ -145,6 +145,7 @@ function SearchFields({
               <button
                 type="submit"
                 aria-label="Buscar"
+                disabled={form.submitting}
                 className={cn(
                   "mx-2 flex h-12 shrink-0 items-center justify-center overflow-hidden rounded-full bg-brand font-bold text-white hover:bg-brand-strong motion-safe:transition-[width,background-color] motion-safe:duration-200",
                   active
@@ -234,9 +235,9 @@ export function DesktopSearch({
     <form
       ref={bar}
       role="search"
-      onSubmit={async (event) => {
+      onSubmit={(event) => {
         event.preventDefault()
-        if (await form.submit()) onSubmit()
+        void form.submit(onSubmit)
       }}
       className={cn(
         "absolute top-4 left-1/2 z-10 -translate-x-1/2 motion-safe:transition-[width,height,translate,margin] motion-safe:duration-300 motion-safe:ease-out",
