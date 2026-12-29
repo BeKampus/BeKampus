@@ -5,7 +5,7 @@ import { feedPaths, searchPath } from "@/lib/public-search"
 
 export function FeedFooter() {
   return (
-    <footer className="mx-auto w-[calc(100%-1.5rem)] max-w-480 rounded-3xl bg-[#192b21] px-6 py-9 text-white md:w-[calc(100%-2rem)] md:rounded-4xl md:px-12 md:py-14 [&_a]:scroll-mb-24 [&_a]:rounded-sm [&_a]:underline-offset-4 [&_a]:hover:underline [&_a]:focus-visible:outline-2 [&_a]:focus-visible:outline-offset-4 [&_a]:focus-visible:outline-[#ddecad]">
+    <footer className="feed-frame bg-[#192b21] px-6 py-9 text-white md:px-12 md:py-14 [&_a]:scroll-mb-24 [&_a]:rounded-sm [&_a]:underline-offset-4 [&_a]:hover:underline [&_a]:focus-visible:outline-2 [&_a]:focus-visible:outline-offset-4 [&_a]:focus-visible:outline-[#ddecad]">
       <div className="mx-auto max-w-7xl">
         <div className="grid gap-9 pb-8 sm:grid-cols-[1fr_auto] md:pb-11">
           <div>
@@ -29,11 +29,11 @@ export function FeedFooter() {
           </div>
           <nav
             aria-label="Enlaces del pie de página"
-            className="grid grid-cols-2 gap-x-6 gap-y-4 md:gap-x-14"
+            className="grid grid-cols-2 gap-x-6 gap-y-4 md:gap-x-14 [&_a]:inline-flex [&_a]:min-h-11 [&_a]:items-center [&_a]:gap-1.5 [&_h2]:mb-1 [&_h2]:font-black [&_h2]:text-[#ddecad] [&_ul]:text-sm [&_ul]:text-[#e1ead8]"
           >
             <div>
-              <h2 className="mb-1 font-black text-[#ddecad]">Explora</h2>
-              <ul className="text-sm text-[#e1ead8] [&_a]:inline-flex [&_a]:min-h-11 [&_a]:items-center">
+              <h2>Explora</h2>
+              <ul>
                 <li>
                   <Link href={searchPath({ mode: "events" })}>
                     Todos los eventos
@@ -50,8 +50,8 @@ export function FeedFooter() {
               </ul>
             </div>
             <div>
-              <h2 className="mb-1 font-black text-[#ddecad]">BeKampus</h2>
-              <ul className="text-sm text-[#e1ead8] [&_a]:inline-flex [&_a]:min-h-11 [&_a]:items-center [&_a]:gap-1.5">
+              <h2>BeKampus</h2>
+              <ul>
                 <li>
                   <a href="/#about">Cómo funciona</a>
                 </li>

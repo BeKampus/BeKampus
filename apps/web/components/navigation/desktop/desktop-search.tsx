@@ -12,6 +12,9 @@ import type { SearchForm } from "../search/use-search-form"
 
 type Expand = (id: Field, trigger: HTMLButtonElement) => void
 
+const fieldContent =
+  "flex h-full min-w-0 flex-1 flex-col justify-center pr-2 pl-5 lg:pl-8"
+
 function searchLayer(visible: boolean) {
   return cn(
     "absolute inset-0 motion-safe:transition-opacity",
@@ -117,7 +120,7 @@ function SearchFields({
             )}
           >
             {selected && text ? (
-              <label className="flex h-full min-w-0 flex-1 cursor-text flex-col justify-center pr-2 pl-5 lg:pl-8">
+              <label className={cn(fieldContent, "cursor-text")}>
                 <span className="text-xs font-bold">{label}</span>
                 <TextField field={id} form={form} panelId={panelId} />
               </label>
@@ -127,7 +130,7 @@ function SearchFields({
                 aria-expanded={selected}
                 aria-controls={selected ? panelId : undefined}
                 onClick={() => setPanel(selected ? null : id)}
-                className="flex h-full min-w-0 flex-1 flex-col justify-center rounded-full pr-2 pl-5 text-left lg:pl-8"
+                className={cn(fieldContent, "rounded-full text-left")}
               >
                 <span className="text-xs font-bold">{label}</span>
                 <span

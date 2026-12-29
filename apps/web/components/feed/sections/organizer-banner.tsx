@@ -1,4 +1,5 @@
 import { ArrowRight } from "lucide-react"
+import { cn } from "@workspace/ui/lib/utils"
 import type { Mode } from "@/lib/public-search"
 import { CampusSticker } from "./campus-sticker"
 
@@ -32,14 +33,18 @@ export function OrganizerBanner({ mode }: { mode: Mode }) {
         className="absolute inset-0 -z-10 rounded-[inherit] bg-[linear-gradient(#b67a1e12_1px,transparent_1px),linear-gradient(90deg,#b67a1e12_1px,transparent_1px)] [mask-image:radial-gradient(ellipse,transparent_28%,black_90%)] bg-size-[24px_24px]"
       />
       <div className="mx-auto mb-4 flex max-w-80 justify-between md:contents">
-        <CampusSticker
-          name={stickers[0]}
-          className="-mt-14 -ml-6 w-[49%] -rotate-6 md:absolute md:top-1/2 md:-left-3 md:m-0 md:w-[23%] md:-translate-y-1/2"
-        />
-        <CampusSticker
-          name={stickers[1]}
-          className="-mt-12 -mr-6 w-[49%] rotate-6 md:absolute md:top-1/2 md:-right-3 md:m-0 md:w-[23%] md:-translate-y-1/2"
-        />
+        {stickers.map((name, index) => (
+          <CampusSticker
+            key={name}
+            name={name}
+            className={cn(
+              "w-[49%] md:absolute md:top-1/2 md:m-0 md:w-[23%] md:-translate-y-1/2",
+              index === 0
+                ? "-mt-14 -ml-6 -rotate-6 md:-left-3"
+                : "-mt-12 -mr-6 rotate-6 md:-right-3"
+            )}
+          />
+        ))}
       </div>
       <h2
         id="organizers"

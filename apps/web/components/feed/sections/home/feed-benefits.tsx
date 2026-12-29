@@ -7,15 +7,15 @@ import { FeedSection } from "../feed-section"
 export function FeedBenefits() {
   return (
     <FeedSection id="benefits" title="¿Por qué usar BeKampus?">
-      <div className="mt-3 grid grid-cols-2 gap-3 text-[#142e28] sm:gap-5 md:grid-cols-[1.3fr_1fr_1fr] lg:mt-4 lg:gap-5 [&_h3]:text-xl [&_h3]:leading-tight [&_h3]:font-black [&_h3]:tracking-tight [&_h3]:text-balance sm:[&_h3]:text-2xl [&_p]:mt-2 [&_p]:text-sm [&_p]:text-pretty lg:[&_p]:text-base">
+      <div className="mt-3 grid grid-cols-2 gap-3 text-[#142e28] *:rounded-3xl sm:gap-5 sm:*:p-7 md:grid-cols-[1.3fr_1fr_1fr] lg:mt-4 lg:*:rounded-4xl [&_h3]:text-xl [&_h3]:leading-tight [&_h3]:font-black [&_h3]:tracking-tight [&_h3]:text-balance sm:[&_h3]:text-2xl [&_p]:mt-2 [&_p]:text-sm [&_p]:text-pretty lg:[&_p]:text-base">
         <Link
           href={feedPaths.communities}
-          className="group relative col-span-2 flex flex-col justify-between rounded-3xl bg-[#d7c5fa] p-5 sm:p-7 md:col-span-1 md:row-span-2 lg:rounded-4xl lg:p-7"
+          className="group col-span-2 flex flex-col justify-between bg-[#d7c5fa] p-5 md:col-span-1 md:row-span-2"
         >
           <h3>Encuentra tu parche</h3>
           <CampusSticker
             name="friends"
-            className="mx-auto my-3 w-4/5 max-w-72 -rotate-3 motion-safe:transition-transform motion-safe:group-hover:rotate-0 md:my-3 md:w-[110%] md:max-w-80 md:self-center"
+            className="mx-auto my-3 w-4/5 max-w-72 -rotate-3 motion-safe:transition-transform motion-safe:group-hover:rotate-0 md:w-[110%] md:max-w-80"
           />
           <div>
             <p>
@@ -29,7 +29,7 @@ export function FeedBenefits() {
         </Link>
         <Link
           href={feedPaths.events}
-          className="group relative col-span-2 my-1 flex min-h-44 items-center rounded-3xl bg-[#ffb5a4] p-5 sm:min-h-52 sm:p-7 md:my-0 lg:min-h-52 lg:rounded-4xl lg:p-7"
+          className="group relative col-span-2 my-1 flex min-h-44 items-center bg-[#ffb5a4] p-5 sm:min-h-52 md:my-0"
         >
           <div className="w-3/5 sm:w-[55%]">
             <h3>Planes entre clases</h3>
@@ -40,10 +40,10 @@ export function FeedBenefits() {
           </div>
           <CampusSticker
             name="calendar"
-            className="absolute -top-3 -right-2 w-[43%] max-w-44 rotate-6 motion-safe:transition-transform motion-safe:group-hover:rotate-0 sm:-top-6 sm:max-w-56 lg:-top-7 lg:max-w-56"
+            className="absolute -top-3 -right-2 w-[43%] max-w-44 rotate-6 motion-safe:transition-transform motion-safe:group-hover:rotate-0 sm:-top-6 sm:max-w-56 lg:-top-7"
           />
         </Link>
-        <div className="flex flex-col justify-between rounded-3xl bg-[#ddefa5] p-4 sm:p-7 lg:rounded-4xl">
+        <div className="flex flex-col justify-between bg-[#ddefa5] p-4">
           <CampusSticker
             name="tickets"
             className="mx-auto -mt-6 mb-3 w-[95%] max-w-40 -rotate-6 sm:-mt-10"
@@ -53,7 +53,7 @@ export function FeedBenefits() {
             <p>Asegura tu lugar en talleres con cupos limitados.</p>
           </div>
         </div>
-        <div className="flex flex-col justify-between rounded-3xl bg-[#b5e6fc] p-4 sm:p-7 lg:rounded-4xl">
+        <div className="flex flex-col justify-between bg-[#b5e6fc] p-4">
           <div>
             <h3>¿Dónde es?</h3>
             <p>Revisa la sede y el lugar antes de salir de clase.</p>

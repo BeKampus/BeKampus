@@ -12,9 +12,25 @@
   @apply scroll-mt-44 outline-none md:scroll-mt-28;
 }
 
+@utility feed-frame {
+  @apply mx-auto w-[calc(100%-1.5rem)] max-w-480 rounded-3xl md:w-[calc(100%-2rem)] md:rounded-4xl;
+}
+
+@utility feed-container {
+  @apply mx-auto max-w-352 px-5 md:px-10 lg:px-16;
+}
+
 @utility feed-card-row {
   @apply grid min-w-0 snap-x snap-mandatory auto-cols-[min(78vw,20rem)] grid-flow-col gap-4 overflow-x-auto [scrollbar-width:none] *:snap-start motion-safe:scroll-smooth [&::-webkit-scrollbar]:hidden;
   @apply max-sm:-mx-5 max-sm:scroll-px-5 max-sm:px-5 sm:auto-cols-[calc((100%-1rem)/2)] lg:auto-cols-[calc((100%-3.75rem)/4)] lg:gap-5;
+}
+
+@utility feed-topic-grid {
+  @apply grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4 lg:gap-5;
+}
+
+@utility feed-topic-tile {
+  @apply aspect-3/2 w-full min-w-0;
 }
 
 @theme inline {

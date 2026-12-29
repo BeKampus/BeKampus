@@ -24,6 +24,7 @@ const lato = Lato({
 const fontMono = Geist_Mono({
   subsets: ["latin"],
   variable: "--font-mono",
+  preload: false,
 })
 
 export default function RootLayout({

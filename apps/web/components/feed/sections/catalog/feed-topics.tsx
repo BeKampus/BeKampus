@@ -128,7 +128,7 @@ async function TopicCollections({
 
 function TopicCards({ topics, mode }: { topics: Topic[]; mode: Mode }) {
   return (
-    <ul className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4 lg:gap-5">
+    <ul className="feed-topic-grid">
       {topics.map(({ slug, name }) => {
         const topic = topicsBySlug.get(slug)
         return (
@@ -138,7 +138,7 @@ function TopicCards({ topics, mode }: { topics: Topic[]; mode: Mode }) {
                 mode: mode === "communities" ? "communities" : "events",
                 topic: slug,
               })}
-              className="group relative isolate flex aspect-3/2 w-full min-w-0 flex-col items-start justify-between overflow-hidden rounded-2xl bg-[#def3e9] p-3 text-base font-black tracking-tight wrap-anywhere text-[#10291e] sm:rounded-3xl sm:p-5 sm:text-xl xl:text-2xl"
+              className="group relative isolate flex feed-topic-tile flex-col items-start justify-between overflow-hidden rounded-2xl bg-[#def3e9] p-3 text-base font-black tracking-tight wrap-anywhere text-[#10291e] sm:rounded-3xl sm:p-5 sm:text-xl xl:text-2xl"
             >
               {topic && (
                 <Image

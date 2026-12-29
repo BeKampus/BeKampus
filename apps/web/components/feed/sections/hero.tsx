@@ -42,7 +42,7 @@ export function Hero({ mode }: { mode: Mode }) {
     copy[mode]
 
   return (
-    <HeroMotion className="relative isolate mx-auto w-[calc(100%-1.5rem)] max-w-480 overflow-hidden rounded-3xl bg-linear-to-b from-[#83d6ec] to-[#3cd9f5] text-center text-[#052d28] sm:from-[#50d2eb] sm:to-[#55d6ef] md:w-[calc(100%-2rem)] md:rounded-4xl">
+    <HeroMotion className="relative isolate feed-frame overflow-hidden bg-linear-to-b from-[#83d6ec] to-[#3cd9f5] text-center text-[#052d28] sm:from-[#50d2eb] sm:to-[#55d6ef]">
       {/* Both illustrations meet the sky at the top and keep their natural proportions. */}
       <div className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 mask-t-from-80% mask-t-to-100% sm:mask-t-from-92%">
         <picture className="block">

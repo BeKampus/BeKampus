@@ -21,7 +21,7 @@ export async function Feed({ mode }: { mode: Mode }) {
   return (
     <>
       <Hero mode={mode} />
-      <div className="mx-auto grid max-w-352 grid-cols-1 gap-x-8 gap-y-12 px-5 pt-9 pb-14 *:col-span-full md:gap-y-16 md:px-10 md:pt-13 lg:grid-cols-2 lg:px-16 [&_a]:scroll-mt-44 [&_a]:scroll-mb-24 [&_a]:focus-visible:outline-2 [&_a]:focus-visible:outline-offset-4 [&_a]:focus-visible:outline-brand-strong md:[&_a]:scroll-mt-28 lg:[&>section:has(ul>li:only-child)]:col-span-1">
+      <div className="feed-container grid grid-cols-1 gap-x-8 gap-y-12 pt-9 pb-14 *:col-span-full md:gap-y-16 md:pt-13 lg:grid-cols-2 [&_a]:scroll-mt-44 [&_a]:scroll-mb-24 [&_a]:focus-visible:outline-2 [&_a]:focus-visible:outline-offset-4 [&_a]:focus-visible:outline-brand-strong md:[&_a]:scroll-mt-28 lg:[&>section:has(ul>li:only-child)]:col-span-1">
         <DiscoveryLinks mode={mode} today={today} />
         {mode === "communities" && (
           <Suspense>

@@ -71,18 +71,13 @@ export function FeedLoading({
   topics?: boolean
 }) {
   return (
-    <div
-      role="status"
-      className={
-        topics ? "grid grid-cols-2 gap-3 lg:grid-cols-4" : "feed-card-row"
-      }
-    >
+    <div role="status" className={topics ? "feed-topic-grid" : "feed-card-row"}>
       <span className="sr-only">Cargando {title.toLowerCase()}…</span>
       {Array.from({ length: 4 }, (_, index) =>
         topics ? (
           <Skeleton
             key={index}
-            className="aspect-3/2 w-full min-w-0 rounded-3xl"
+            className="feed-topic-tile rounded-2xl sm:rounded-3xl"
           />
         ) : (
           <div key={index} className="flex flex-col gap-2.5">
